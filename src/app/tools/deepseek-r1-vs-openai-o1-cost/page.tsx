@@ -4,7 +4,7 @@ import DeepSeekR1VsOpenAiO1Calculator from "@/components/tools/DeepSeekR1VsOpenA
 import { generateToolMetadata, generateStructuredData } from "@/lib/seo";
 
 export const metadata: Metadata = generateToolMetadata(
-  "DeepSeek R1 vs OpenAI o1 Reasoning Cost Calculator",
+  "DeepSeek R1 vs OpenAI o1 Cost Calculator",
   "Calculate cost differences between DeepSeek R1 and OpenAI o1 reasoning models factoring in input tokens, internal thinking tokens, and daily volume.",
   "deepseek-r1-vs-openai-o1-cost"
 );

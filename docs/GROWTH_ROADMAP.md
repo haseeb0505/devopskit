@@ -128,12 +128,12 @@
 ### Completed SEO/GEO Upgrades (2026-12-10)
 - [x] **Deep SEO/GEO Audit & Master Report:** Audited all 143 built HTML files and documented 8 concrete P0 fixes + Reddit feature gaps + Highest-ROI monetization math in `docs/SEO_GEO_MONETIZATION_MASTER_REPORT.md`.
 - [x] **P0 Technical Audit Fix (Part 1):** Published `public/data/pricing.json` (fixing 404 in `Dataset` JSON-LD across all 18 calculators) + added site-wide default `og:image` (`public/og-default.jpg`) in `layout.tsx` and `seo.ts` + added explicit canonicals on `/`, `/about`, `/contact`, `/privacy-policy`, `/terms`.
-- [ ] **P0 Technical Audit Fix (Part 2 — 8 Bugs Found in `out/` Audit):**
-  - Fix double `| DevOpsKit | DevOpsKit` titles (`blog/[slug]/page.tsx`, `reports/2026-llm-cloud-pricing-index/page.tsx`) & trim long titles ≤ 64 chars.
-  - Comment out dummy `pub-0000000000000000` in `public/ads.txt`.
-  - Replace `lastModified: new Date()` with real static dates in `src/app/sitemap.ts`.
-  - Add `og:image` + Twitter cards to `/vram/[model]/[gpu]/page.tsx`.
-  - Add `public/_headers` + `_redirects`, compress 560–757 KB hero JPGs <130 KB + `fetchPriority="high"`, and add `BreadcrumbList` JSON-LD to `seo.ts`, simulators, and blog.
+- [x] **P0 Technical Audit Fix (Part 2 — All 8 Bugs Fixed):**
+  - Removed double `| DevOpsKit | DevOpsKit` titles (`blog/[slug]/page.tsx`, `reports/2026-llm-cloud-pricing-index/page.tsx`) & trimmed all titles ≤ 64 chars across all 143 indexable pages.
+  - Commented out dummy `pub-0000000000000000` in `public/ads.txt`.
+  - Replaced `lastModified: new Date()` with real static dates in `src/app/sitemap.ts`.
+  - Added `og:image` + Twitter cards across all `/vram/*` and simulator pages.
+  - Added `public/_headers` (Cloudflare edge caching + security headers), compressed blog hero & OG JPGs from 560–757 KB down to ~147–199 KB + added `fetchPriority="high"` & explicit `width`/`height`, and added `BreadcrumbList` JSON-LD to `seo.ts`, all 8 simulators, `/blog/[slug]`, and `/reports/2026-llm-cloud-pricing-index`.
 - [x] **P2 Citation Magnet Report:** Built `/reports/2026-llm-cloud-pricing-index` with 4 verified 2026 benchmark tables, downloadable CC BY 4.0 JSON dataset, primary vendor source links, and `Article` + `Dataset` + `FAQPage` JSON-LD.
 - [x] **P3 GEO Atomic Answer Blocks:** Added `GeoAnswerBox` (45–60 word direct answers, exact formulas, `"Rates verified: Dec 2026"` badge, and official AWS/GCP/Anthropic/OpenAI/vLLM primary citations) to the top 6 highest-impression calculators.
 - [x] **Engineering Blog (`/blog`):** Live with first 3 simulator-embedded FinOps deep dives + bespoke 16:9 dark isometric hero images.

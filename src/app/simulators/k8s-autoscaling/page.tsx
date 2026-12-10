@@ -8,16 +8,17 @@ import { siteConfig } from "@/config/site";
 const url = `${siteConfig.url}/simulators/k8s-autoscaling`;
 
 export const metadata: Metadata = {
-  title: "Kubernetes Autoscaling Simulator — Karpenter vs Cluster Autoscaler (Live)",
+  title: "K8s Autoscaling Simulator: Karpenter vs CA",
   description:
     "Watch Karpenter race Kubernetes Cluster Autoscaler under live pod spikes and scale-downs. Compare EC2 provisioning latency, idle cooldown waste, Spot right-sizing, and monthly EKS cost.",
   alternates: { canonical: url },
   openGraph: {
-    title: "Kubernetes Autoscaling Simulator: Karpenter vs Cluster Autoscaler | DevOpsKit",
+    title: "K8s Autoscaling Simulator: Karpenter vs CA | DevOpsKit",
     description:
       "Interactive EKS autoscaling simulation comparing Karpenter right-sizing & consolidation against Cluster Autoscaler node groups with live $/month telemetry.",
     url,
     type: "website",
+    images: [{ url: `${siteConfig.url}/og-default.jpg`, width: 1200, height: 675, alt: "Kubernetes Autoscaling Simulator" }],
   },
 };
 

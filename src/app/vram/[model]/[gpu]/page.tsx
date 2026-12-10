@@ -35,15 +35,28 @@ export async function generateMetadata({
     ?? rows.find((r) => r.minGpus !== null);
   if (!best || !best.minGpus) return {};
 
-  const title = `Run ${model.shortName} on ${gpu.shortName}: VRAM, Tokens/Sec & Cost (2026)`;
+  const title = `${model.shortName} on ${gpu.shortName}: VRAM & Cost`;
   const description = `Can ${gpu.name} run ${model.name}? Yes — ${best.minGpus}× ${gpu.shortName} in ${best.label} (~${best.estimatedTokPerSec} tok/s, $${best.hourlyOnDemand.toFixed(2)}/hr). Full FP16, FP8, AWQ INT4, and GGUF Q4 VRAM breakdown.`;
   const url = `${siteConfig.url}/vram/${model.id}/${gpu.id}`;
+  const ogImage = `${siteConfig.url}/og-default.jpg`;
 
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, type: "article" },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: "article",
+      images: [{ url: ogImage, width: 1200, height: 675, alt: title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
   };
 }
 

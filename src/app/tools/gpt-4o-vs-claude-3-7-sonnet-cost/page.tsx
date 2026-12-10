@@ -4,7 +4,7 @@ import Gpt4oVsClaudeSonnetCalculator from "@/components/tools/Gpt4oVsClaudeSonne
 import { generateToolMetadata, generateStructuredData } from "@/lib/seo";
 
 export const metadata: Metadata = generateToolMetadata(
-  "GPT-4o vs Claude 3.7 Sonnet API Cost Calculator",
+  "GPT-4o vs Claude 3.7 Sonnet Cost Calculator",
   "Compare GPT-4o vs Claude 3.7 Sonnet API costs side-by-side factoring in input tokens, output rates, and Anthropic's 90% prompt caching discount.",
   "gpt-4o-vs-claude-3-7-sonnet-cost"
 );

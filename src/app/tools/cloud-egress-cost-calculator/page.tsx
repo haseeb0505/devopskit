@@ -5,7 +5,7 @@ import CloudEgressCalculator from "@/components/tools/CloudEgressCalculator";
 import { generateToolMetadata, generateStructuredData } from "@/lib/seo";
 
 export const metadata: Metadata = generateToolMetadata(
-  "Cloud Egress Cost Calculator: AWS vs GCP vs Azure (2026 Per-GB Rates)",
+  "Cloud Egress Cost Calculator: AWS, GCP & Azure",
   "Compare cloud egress cost per GB across AWS, Google Cloud (GCP), and Microsoft Azure vs. CloudFront, Cloudflare CDN, and zero-egress R2 storage.",
   "cloud-egress-cost-calculator"
 );

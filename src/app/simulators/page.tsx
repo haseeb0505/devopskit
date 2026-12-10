@@ -5,7 +5,7 @@ import { SIMULATORS, simulatorHref } from "@/config/simulators";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Interactive Cloud & LLM FinOps Simulators — Simulate It, See the Bill",
+  title: "Interactive Cloud & LLM FinOps Simulators",
   description:
     "Watch vLLM KV cache batching, AWS NAT Gateway packet flow, Kubernetes Karpenter autoscaling, Lambda vs Cloud Run concurrency, and API retry storms react live — with real-time dollar cost telemetry.",
   alternates: { canonical: `${siteConfig.url}/simulators` },

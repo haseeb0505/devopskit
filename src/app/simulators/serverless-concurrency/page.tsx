@@ -8,7 +8,7 @@ import { siteConfig } from "@/config/site";
 const url = `${siteConfig.url}/simulators/serverless-concurrency`;
 
 export const metadata: Metadata = {
-  title: "Serverless Concurrency Simulator — AWS Lambda vs Google Cloud Run",
+  title: "Serverless Concurrency: Lambda vs Cloud Run",
   description:
     "Watch AWS Lambda 1:1 execution environments and cold starts race Google Cloud Run multi-request containers under live traffic spikes — with real-time monthly cost comparison.",
   alternates: { canonical: url },
@@ -37,6 +37,14 @@ const jsonLd = {
       applicationCategory: "DeveloperApplication",
       operatingSystem: "All",
       isAccessibleForFree: true,
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
+        { "@type": "ListItem", position: 2, name: "Simulators", item: `${siteConfig.url}/simulators` },
+        { "@type": "ListItem", position: 3, name: "Serverless Concurrency", item: url },
+      ],
     },
     {
       "@type": "FAQPage",

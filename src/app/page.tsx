@@ -111,6 +111,74 @@ export default function HomePage() {
             ))}
           </div>
         </section>
+
+        {/* Editorial Overview & Common Questions */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 space-y-8">
+          <div className="max-w-3xl">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              How DevOpsKit Works &amp; Common Questions
+            </h2>
+            <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Built for platform, cloud, and AI engineers who want fast cost numbers and real system behavior without logins or SaaS lock-in.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5">
+              <h3 className="text-sm font-bold text-slate-900">100% Client-Side Privacy</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Every calculation, JWT decode, JSON check, and simulation runs locally inside your browser. No payloads, architecture inputs, or cookies ever leave your device.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5">
+              <h3 className="text-sm font-bold text-slate-900">Verified 2026 Public Rate Cards</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Cloud and AI pricing tables use current public provider pricing across AWS, GCP, Azure, OpenAI, Anthropic, Google Gemini, DeepSeek, and open-weight GPU rentals.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5">
+              <h3 className="text-sm font-bold text-slate-900">Shareable State &amp; Exports</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Copy a bookmarkable URL with all slider values in the query string, export CSV tables, grab Markdown summaries for pull requests, or copy Terraform fixes.
+              </p>
+            </div>
+          </div>
+
+          <div className="pt-6 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-1.5">
+              <h3 className="text-sm font-bold text-slate-900">
+                How are the simulators different from the cost calculators?
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Simulators animate live queueing, batching, packet flows, and scaling events step by step. Calculators model monthly bills, break-even points, and multi-provider cost tables.
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <h3 className="text-sm font-bold text-slate-900">
+                Does DevOpsKit upload my VPC topology, JWTs, or JSON payloads?
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                No. The site is a static export with no backend server, database, or tracking cookies. You can even go offline after loading a page and every tool keeps working.
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <h3 className="text-sm font-bold text-slate-900">
+                How often are LLM and cloud pricing tables updated?
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Pricing is tracked against public 2026 rate cards and validated before each build so model costs, prompt caching discounts, and egress tiers stay current.
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <h3 className="text-sm font-bold text-slate-900">
+                Can I share a cost estimate or embed a simulator with my team?
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Yes. Calculators sync inputs directly to the URL so teammates open the exact same scenario, and every cost tool supports one-click Markdown and CSV exports for Slack or architecture reviews.
+              </p>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

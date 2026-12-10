@@ -5,7 +5,7 @@ import { BLOG_POSTS, blogHref } from "@/config/blog";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Engineering Blog — Interactive Cloud FinOps & AI Infrastructure Guides",
+  title: "Engineering Blog: Cloud FinOps & AI Infra Guides",
   description:
     "Deep-dive engineering guides on vLLM KV cache batching, AWS NAT Gateway egress traps, Lambda Arm64 vs Cloud Run concurrency, and cloud cost optimization — each with an embedded live 3D/2D simulator.",
   alternates: { canonical: `${siteConfig.url}/blog` },
@@ -40,6 +40,8 @@ export default function BlogIndexPage() {
                   <img
                     src={post.heroImage}
                     alt={post.heroAlt}
+                    width={1200}
+                    height={675}
                     className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                     loading="lazy"
                   />

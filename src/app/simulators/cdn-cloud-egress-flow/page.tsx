@@ -8,7 +8,7 @@ import { siteConfig } from "@/config/site";
 const url = `${siteConfig.url}/simulators/cdn-cloud-egress-flow`;
 
 export const metadata: Metadata = {
-  title: "CDN & Cloud Egress Flow Simulator — AWS S3 vs Edge CDN vs Cloudflare R2",
+  title: "CDN & Cloud Egress Flow Simulator (S3 vs R2)",
   description:
     "Interactive 3D/2D CDN and cloud egress simulator. Trigger a global edge cache purge or viral 4× traffic spike to compare AWS S3/GCP/Azure origin egress bills against Edge CDNs and $0-egress Cloudflare R2.",
   alternates: { canonical: url },
@@ -37,6 +37,14 @@ const jsonLd = {
       applicationCategory: "DeveloperApplication",
       operatingSystem: "All",
       isAccessibleForFree: true,
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
+        { "@type": "ListItem", position: 2, name: "Simulators", item: `${siteConfig.url}/simulators` },
+        { "@type": "ListItem", position: 3, name: "CDN & Cloud Egress Flow", item: url },
+      ],
     },
     {
       "@type": "FAQPage",

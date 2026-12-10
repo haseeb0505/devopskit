@@ -8,7 +8,7 @@ import { siteConfig } from "@/config/site";
 const url = `${siteConfig.url}/simulators/rate-limiter-retry-storm`;
 
 export const metadata: Metadata = {
-  title: "API Rate Limiter & Retry Storm Simulator — Token Bucket & Backoff Cost",
+  title: "API Rate Limiter & Retry Storm Simulator",
   description:
     "Interactive Token Bucket and Sliding Window rate limiter simulator. Trigger a retry storm to see load amplification, 429 cascades, exponential backoff + jitter recovery, and wasted API Gateway spend.",
   alternates: { canonical: url },
@@ -37,6 +37,14 @@ const jsonLd = {
       applicationCategory: "DeveloperApplication",
       operatingSystem: "All",
       isAccessibleForFree: true,
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
+        { "@type": "ListItem", position: 2, name: "Simulators", item: `${siteConfig.url}/simulators` },
+        { "@type": "ListItem", position: 3, name: "Rate Limiter & Retry Storm", item: url },
+      ],
     },
     {
       "@type": "FAQPage",

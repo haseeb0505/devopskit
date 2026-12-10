@@ -88,9 +88,9 @@ export default function Navbar() {
                   <div key={category.name} className="space-y-2.5">
                     <div className="flex items-center gap-1.5 pb-2 border-b border-slate-100">
                       <category.icon className="h-3.5 w-3.5 text-slate-500" />
-                      <h4 className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider font-mono">
+                      <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider font-mono">
                         {category.name}
-                      </h4>
+                      </p>
                     </div>
                     <ul className="space-y-0.5">
                       {category.tools.map((tool) => (

@@ -5,7 +5,7 @@ import K8sBinPackingCalculator from "@/components/tools/K8sBinPackingCalculator"
 import { generateToolMetadata, generateStructuredData } from "@/lib/seo";
 
 export const metadata: Metadata = generateToolMetadata(
-  "Kubernetes Bin Packing Calculator — Pods per Node & Cluster Sizing",
+  "Kubernetes Bin Packing Calculator: Pods & Nodes",
   "Calculate Kubernetes bin packing efficiency, pods per node, allocatable CPU/RAM after kube-reserved and DaemonSet overhead, and wasted cluster capacity.",
   "k8s-node-bin-packing"
 );

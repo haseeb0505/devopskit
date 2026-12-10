@@ -8,7 +8,7 @@ import { siteConfig } from "@/config/site";
 const url = `${siteConfig.url}/simulators/multi-az-load-balancing`;
 
 export const metadata: Metadata = {
-  title: "Multi-AZ Load Balancing & Cross-AZ Tax Simulator — Round Robin vs AZ-Aware",
+  title: "Multi-AZ Load Balancer & Cross-AZ Tax Simulator",
   description:
     "Interactive 3D/2D Multi-AZ load balancer simulator. Compare Round Robin, Least Connections, and AZ-Aware routing, crash a server to watch health check failover, and see how AWS $0.02/GB cross-AZ data transfer adds up.",
   alternates: { canonical: url },
@@ -37,6 +37,14 @@ const jsonLd = {
       applicationCategory: "DeveloperApplication",
       operatingSystem: "All",
       isAccessibleForFree: true,
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
+        { "@type": "ListItem", position: 2, name: "Simulators", item: `${siteConfig.url}/simulators` },
+        { "@type": "ListItem", position: 3, name: "Multi-AZ Load Balancing", item: url },
+      ],
     },
     {
       "@type": "FAQPage",

@@ -27,7 +27,7 @@ export async function generateMetadata({
   const url = `${siteConfig.url}${blogHref(post.slug)}`;
   const ogImage = `${siteConfig.url}${post.heroImage}`;
   return {
-    title: `${post.title} | DevOpsKit`,
+    title: post.shortTitle,
     description: post.description,
     alternates: { canonical: url },
     openGraph: {
@@ -100,6 +100,14 @@ export default async function BlogPostPage({
         },
       },
       {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
+          { "@type": "ListItem", position: 2, name: "Blog", item: `${siteConfig.url}/blog` },
+          { "@type": "ListItem", position: 3, name: post.shortTitle, item: url },
+        ],
+      },
+      {
         "@type": "FAQPage",
         mainEntity: post.faqs.map((f) => ({
           "@type": "Question",
@@ -157,6 +165,9 @@ export default async function BlogPostPage({
               <img
                 src={post.heroImage}
                 alt={post.heroAlt}
+                width={1200}
+                height={675}
+                fetchPriority="high"
                 className="w-full h-full object-cover"
               />
             </div>

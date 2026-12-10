@@ -5,7 +5,7 @@ import AwsLambdaPricingCalculator from "@/components/tools/AwsLambdaPricingCalcu
 import { generateToolMetadata, generateStructuredData } from "@/lib/seo";
 
 export const metadata: Metadata = generateToolMetadata(
-  "AWS Lambda Pricing Calculator (2026) — x86 vs Arm, Free Tier & GB-Seconds",
+  "AWS Lambda Pricing Calculator (2026): x86 vs Arm64",
   "Calculate monthly AWS Lambda costs across x86 and Arm64 (Graviton). Includes the always-free tier, volume duration tiers, ephemeral /tmp storage, and memory sizing.",
   "aws-lambda-pricing-calculator"
 );

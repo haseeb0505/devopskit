@@ -8,7 +8,7 @@ import { siteConfig } from "@/config/site";
 const url = `${siteConfig.url}/simulators/prompt-caching-prefix`;
 
 export const metadata: Metadata = {
-  title: "LLM Prompt Caching & Prefix Invalidation Simulator — Live $/1M Cost",
+  title: "LLM Prompt Caching & Prefix Bust Simulator",
   description:
     "Interactive 3D/2D LLM prompt caching simulator. Compare Claude 3.7 Sonnet, GPT-4o, and Gemini 2.5 Pro prefix cache hit rates, TTL expiration, and how a timestamp at token 0 busts your cache.",
   alternates: { canonical: url },
@@ -37,6 +37,14 @@ const jsonLd = {
       applicationCategory: "DeveloperApplication",
       operatingSystem: "All",
       isAccessibleForFree: true,
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
+        { "@type": "ListItem", position: 2, name: "Simulators", item: `${siteConfig.url}/simulators` },
+        { "@type": "ListItem", position: 3, name: "Prompt Caching & Prefix Invalidation", item: url },
+      ],
     },
     {
       "@type": "FAQPage",

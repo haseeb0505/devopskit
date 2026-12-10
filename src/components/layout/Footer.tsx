@@ -32,9 +32,9 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-slate-900 font-semibold text-xs tracking-wider uppercase mb-3 font-mono">
+            <p className="text-slate-900 font-semibold text-xs tracking-wider uppercase mb-3 font-mono">
               AI & LLM Tools
-            </h4>
+            </p>
             <ul className="space-y-2 text-xs">
               {tools
                 .filter((t) => t.category === "ai" && t.footer)
@@ -49,9 +49,9 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-slate-900 font-semibold text-xs tracking-wider uppercase mb-3 font-mono">
+            <p className="text-slate-900 font-semibold text-xs tracking-wider uppercase mb-3 font-mono">
               Cloud & FinOps
-            </h4>
+            </p>
             <ul className="space-y-2 text-xs">
               {tools
                 .filter((t) => t.category === "cloud" && t.footer)
@@ -66,9 +66,9 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-slate-900 font-semibold text-xs tracking-wider uppercase mb-3 font-mono">
+            <p className="text-slate-900 font-semibold text-xs tracking-wider uppercase mb-3 font-mono">
               Legal & Trust
-            </h4>
+            </p>
             <ul className="space-y-2 text-xs">
               <li>
                 <Link

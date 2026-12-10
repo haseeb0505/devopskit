@@ -10,7 +10,7 @@ import {
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "LLM VRAM Requirements Directory (2026) — Models & GPUs",
+  title: "LLM VRAM Requirements Directory (2026)",
   description:
     "Compare exact VRAM requirements, FP16/FP8/INT4/GGUF Q4 sizes, tokens/sec, and cloud GPU costs across 12 open-weight LLMs (Qwen3, Llama 4, DeepSeek R1, Gemma 3) and 8 GPUs.",
   alternates: { canonical: `${siteConfig.url}/vram` },

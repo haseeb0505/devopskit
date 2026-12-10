@@ -71,6 +71,15 @@ export function generateStructuredData(
         },
       },
       {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
+          { "@type": "ListItem", position: 2, name: "Calculators", item: `${siteConfig.url}/#catalog` },
+          { "@type": "ListItem", position: 3, name, item: url },
+        ],
+      },
+      {
         "@type": "Dataset",
         "@id": `${siteConfig.url}/data/pricing.json#dataset`,
         name: "DevOpsKit Cloud & LLM API Pricing Dataset",

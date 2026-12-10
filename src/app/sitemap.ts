@@ -30,9 +30,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...vramPairRoutes,
   ];
 
+  const blogUpdatedMap = new Map(BLOG_POSTS.map((p) => [blogHref(p.slug), new Date(p.updatedAt)]));
+  const contentUpdated = new Date("2026-12-10");
+  const legalUpdated = new Date("2026-12-01");
+
   return routes.map((route) => ({
     url: `${siteConfig.url}${route}`,
-    lastModified: new Date(),
+    lastModified:
+      blogUpdatedMap.get(route) ??
+      (["/about", "/contact", "/privacy-policy", "/terms"].includes(route) ? legalUpdated : contentUpdated),
     changeFrequency: "weekly",
     priority:
       route === ""

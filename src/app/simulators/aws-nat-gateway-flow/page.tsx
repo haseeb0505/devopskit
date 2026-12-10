@@ -8,16 +8,17 @@ import { siteConfig } from "@/config/site";
 const url = `${siteConfig.url}/simulators/aws-nat-gateway-flow`;
 
 export const metadata: Metadata = {
-  title: "AWS NAT Gateway & VPC Egress Packet-Flow Simulator (2026)",
+  title: "AWS NAT Gateway & VPC Egress Flow Simulator",
   description:
     "Interactive AWS VPC simulator: watch S3 backups, ECR pulls, and cross-AZ packets flow through NAT Gateway ($0.045/GB) vs S3 Gateway Endpoint ($0/GB) and fck-nat with a live monthly bill.",
   alternates: { canonical: url },
   openGraph: {
-    title: "AWS NAT Gateway & VPC Egress Packet-Flow Simulator | DevOpsKit",
+    title: "AWS NAT Gateway & VPC Egress Flow Simulator | DevOpsKit",
     description:
       "Visualize AWS NAT Gateway data processing leaks, S3 Gateway Endpoint savings, and cross-AZ hairpinning live in your browser.",
     url,
     type: "website",
+    images: [{ url: `${siteConfig.url}/og-default.jpg`, width: 1200, height: 675, alt: "AWS NAT Gateway & VPC Egress Flow Simulator" }],
   },
 };
 

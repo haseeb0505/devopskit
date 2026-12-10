@@ -5,7 +5,7 @@ import PromptCachingCalculator from "@/components/tools/PromptCachingCalculator"
 import { generateToolMetadata, generateStructuredData } from "@/lib/seo";
 
 export const metadata: Metadata = generateToolMetadata(
-  "Prompt Caching Cost Calculator (2026) — OpenAI, Anthropic, Gemini & DeepSeek",
+  "Prompt Caching Cost Calculator (2026): Claude & GPT",
   "Calculate exact prompt caching savings, cache write breakeven, TTL behavior, and monthly ROI across Anthropic Claude, OpenAI GPT-4.1/4o, Gemini 2.5, and DeepSeek.",
   "prompt-caching-calculator"
 );

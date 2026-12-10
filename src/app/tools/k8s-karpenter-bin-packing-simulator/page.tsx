@@ -5,7 +5,7 @@ import KarpenterVsClusterAutoscaler from "@/components/tools/KarpenterVsClusterA
 import { generateToolMetadata, generateStructuredData } from "@/lib/seo";
 
 export const metadata: Metadata = generateToolMetadata(
-  "Karpenter vs Cluster Autoscaler Cost Simulator (AWS EKS)",
+  "Karpenter vs Cluster Autoscaler Simulator (EKS)",
   "Compare AWS Karpenter dynamic node provisioning against Kubernetes Cluster Autoscaler static node groups. Model DaemonSet tax, Spot savings, and monthly EC2 cost reduction.",
   "k8s-karpenter-bin-packing-simulator"
 );

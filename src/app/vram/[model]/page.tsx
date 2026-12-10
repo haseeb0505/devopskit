@@ -28,15 +28,28 @@ export async function generateMetadata({
   const int4 = weightsGiB(model.parametersB, "awq-4bit").toFixed(0);
   const fp8 = weightsGiB(model.parametersB, "fp8").toFixed(0);
   const fp16 = weightsGiB(model.parametersB, "fp16").toFixed(0);
-  const title = `${model.name} VRAM Requirements (2026) — FP16, FP8, INT4 & GPU Guide`;
+  const title = `${model.shortName} VRAM & GPU Guide (2026)`;
   const description = `How much VRAM does ${model.name} need? Exact memory table: ~${int4} GB (4-bit), ~${fp8} GB (FP8), ~${fp16} GB (FP16) plus KV cache, tokens/sec, and cloud GPU sizing across RTX 5090, H100, H200, B200, and MI300X.`;
   const url = `${siteConfig.url}/vram/${model.id}`;
+  const ogImage = `${siteConfig.url}/og-default.jpg`;
 
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, type: "article" },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: "article",
+      images: [{ url: ogImage, width: 1200, height: 675, alt: title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
   };
 }
 

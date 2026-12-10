@@ -4,7 +4,7 @@ import RAGCostCalculator from "@/components/tools/RAGCostCalculator";
 import { generateToolMetadata, generateStructuredData } from "@/lib/seo";
 
 export const metadata: Metadata = generateToolMetadata(
-  "RAG Embedding Cost Calculator & High-Density Storage",
+  "RAG Embedding & Vector Storage Cost Calculator",
   "Calculate token consumption, chunking overhead, and vector memory footprint (HNSW / Float32) for high-density storage in RAG. Free planning tool.",
   "rag-embedding-cost-calculator"
 );

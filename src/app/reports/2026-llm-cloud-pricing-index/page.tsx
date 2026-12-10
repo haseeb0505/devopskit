@@ -6,7 +6,7 @@ import { siteConfig } from "@/config/site";
 const url = `${siteConfig.url}/reports/2026-llm-cloud-pricing-index`;
 
 export const metadata: Metadata = {
-  title: "2026 Cloud Egress, Serverless & Self-Hosted LLM Pricing Index | DevOpsKit",
+  title: "2026 Cloud Egress & LLM Pricing Index",
   description:
     "Original 2026 FinOps benchmark dataset comparing self-hosted vLLM GPU economics vs frontier APIs, AWS vs GCP vs Azure vs Cloudflare R2 egress (1–100 TB), AWS Lambda Arm64 vs Cloud Run, and hidden AWS NAT/cross-AZ taxes.",
   alternates: { canonical: url },
@@ -61,6 +61,14 @@ const jsonLd = {
       image: `${siteConfig.url}/og-default.jpg`,
       author: { "@type": "Organization", name: "DevOpsKit", url: siteConfig.url },
       publisher: { "@type": "Organization", name: "DevOpsKit", url: siteConfig.url },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
+        { "@type": "ListItem", position: 2, name: "Blog & Research", item: `${siteConfig.url}/blog` },
+        { "@type": "ListItem", position: 3, name: "2026 Pricing Index", item: url },
+      ],
     },
     {
       "@type": "Dataset",

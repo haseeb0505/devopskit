@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { tools, toolHref } from "@/config/tools";
 import { SIMULATORS, simulatorHref } from "@/config/simulators";
 
@@ -72,6 +72,7 @@ export default function HomeCatalog() {
 
   return (
     <section id="catalog" className="scroll-mt-20 space-y-6">
+      <h2 className="sr-only">Interactive Simulators &amp; Cloud FinOps Calculators</h2>
       {/* Unified Filter & Search Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200">
         <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter tools by category">
@@ -163,7 +164,7 @@ export default function HomeCatalog() {
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
                   <span className="font-mono text-[11px] text-slate-500 truncate pr-2">{item.meta}</span>
                   <span className="inline-flex items-center gap-1 font-semibold text-blue-600 shrink-0">
-                    Open <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
+                    Open <span aria-hidden="true" className="inline-block group-hover:translate-x-0.5 transition-transform">&rarr;</span>
                   </span>
                 </div>
               </Link>
