@@ -110,6 +110,7 @@ export default function KvCacheBatchingSimulator() {
   const [running, setRunning] = useState<boolean>(true);
   const [speed, setSpeed] = useState<number>(1);
   const [darkCanvas, setDarkCanvas] = useState<boolean>(true);
+  const [spikeFlash, setSpikeFlash] = useState<boolean>(false);
 
   // Support deep links from /vram/{model} and /vram/{model}/{gpu} pages (reactive to Next.js <Link> navigation)
   useEffect(() => {
@@ -226,10 +227,18 @@ export default function KvCacheBatchingSimulator() {
           </button>
           <button
             type="button"
-            onClick={() => setSim(injectTrafficSpike(sim, 12))}
-            className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors"
+            onClick={() => {
+              setSim((prev) => stepKvSim(injectTrafficSpike(prev, 12), 0.05));
+              setSpikeFlash(true);
+              window.setTimeout(() => setSpikeFlash(false), 650);
+            }}
+            className={`inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              spikeFlash
+                ? "bg-rose-500 text-white scale-95"
+                : "bg-amber-500 hover:bg-amber-400 text-slate-950"
+            }`}
           >
-            <Flame className="h-3.5 w-3.5" /> +12 Spike
+            <Flame className="h-3.5 w-3.5" /> {spikeFlash ? "Spiked +12!" : "+12 Spike"}
           </button>
           <button
             type="button"
@@ -471,10 +480,17 @@ export default function KvCacheBatchingSimulator() {
           }`}
         >
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <h2 className={`text-base font-bold ${darkCanvas ? "text-white" : "text-slate-900"}`}>
-                Active Batch ({sim.running.length} / {config.maxBatchSize})
-              </h2>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-2">
+                <h2 className={`text-base font-bold ${darkCanvas ? "text-white" : "text-slate-900"}`}>
+                  Active Batch ({sim.running.length} / {config.maxBatchSize})
+                </h2>
+                {sim.queue.length > 0 && (
+                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 font-bold">
+                    +{sim.queue.length} QUEUED
+                  </span>
+                )}
+              </div>
               <span
                 className={`text-[11px] font-mono px-2 py-0.5 rounded font-semibold ${
                   darkCanvas ? "bg-blue-500/20 text-blue-300 border border-blue-500/30" : "bg-blue-50 text-blue-700"
