@@ -26,6 +26,7 @@ All calculations execute client-side in the user's browser. Pricing rates are up
 
 ## Optional & Deep Dive Resources
 
+- [LLM VRAM Requirements Directory (12 Models × 8 GPUs)](https://devopskit.tools/vram): Pre-computed FP16, FP8, AWQ INT4, and GGUF Q4 VRAM tables, max context windows, decode tokens/sec, and cloud GPU costs for Qwen3, Llama 4 Scout, DeepSeek R1/V3, Gemma 3, Mistral Small 3, and gpt-oss.
 - [Central Pricing Dataset](https://devopskit.tools/data/pricing.json): Machine-readable JSON pricing tables for AI models and cloud compute.
 - [About & Mission](https://devopskit.tools/about): Architecture and open maintainer information.
 - [Privacy Policy](https://devopskit.tools/privacy-policy): Transparent disclosure of 100% client-side data handling.

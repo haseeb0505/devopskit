@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   POPULAR_MODELS,
   GPUS,
   PrecisionFormat,
   calculateVllmRequirements,
+  getModelById,
+  getGpuById,
 } from "@/lib/calculators/vllmHardware";
+import { getNumericParam, getParam } from "@/hooks/useQueryParams";
 import { Copy, Check, Download, AlertTriangle, Cpu, HardDrive, DollarSign, Zap } from "lucide-react";
 import { downloadCSV } from "@/lib/export";
 import ShareBar from "./ShareBar";
@@ -20,6 +23,19 @@ export default function VllmHardwareProfiler() {
   const [tensorParallel, setTensorParallel] = useState<number>(2);
   const [kvQuant, setKvQuant] = useState<"fp16" | "fp8">("fp8");
   const [copied, setCopied] = useState<boolean>(false);
+
+  useEffect(() => {
+    const m = getParam("model", "");
+    const g = getParam("gpu", "");
+    const p = getParam("prec", "");
+    const tp = getNumericParam("tp", 0);
+    if (m && getModelById(m)) setModelId(m);
+    if (g && getGpuById(g)) setGpuId(g);
+    if (p === "fp16" || p === "fp8" || p === "awq-4bit" || p === "gptq-4bit" || p === "gguf-q4") {
+      setPrecision(p);
+    }
+    if ([1, 2, 4, 8].includes(tp)) setTensorParallel(tp);
+  }, []);
 
   const results = calculateVllmRequirements({
     modelId,
@@ -106,17 +122,17 @@ export default function VllmHardwareProfiler() {
             <button
               type="button"
               onClick={() => {
-                setModelId("llama-3.3-70b");
+                setModelId("qwen3-32b");
                 setPrecision("awq-4bit");
-                setGpuId("l4-24gb");
-                setTensorParallel(4);
-                setContextWindow(8192);
-                setConcurrency(8);
+                setGpuId("rtx-5090");
+                setTensorParallel(1);
+                setContextWindow(16384);
+                setConcurrency(4);
                 setKvQuant("fp8");
               }}
               className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 text-slate-700 font-medium transition-colors"
             >
-              70B Budget (4× L4)
+              Qwen3 32B (1× RTX 5090)
             </button>
           </div>
 

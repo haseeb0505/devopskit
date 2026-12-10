@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import ToolShell from "@/components/layout/ToolShell";
 import VllmHardwareProfiler from "@/components/tools/VllmHardwareProfiler";
+import { POPULAR_MODELS } from "@/lib/calculators/vllmHardware";
 import { generateToolMetadata, generateStructuredData } from "@/lib/seo";
 
 export const metadata: Metadata = generateToolMetadata(
@@ -50,6 +52,37 @@ export default function VllmProfilerPage() {
       />
 
       <VllmHardwareProfiler />
+
+      {/* Direct Hub Links to Model VRAM Guides */}
+      <section className="mt-12 bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">
+              Model-by-Model VRAM &amp; GPU Sizing Guides
+            </h2>
+            <p className="text-xs text-slate-500">
+              Jump directly to pre-computed FP16, FP8, INT4, and GGUF Q4 VRAM tables across RTX 5090, H100, H200, B200, and MI300X.
+            </p>
+          </div>
+          <Link href="/vram" className="text-xs font-semibold text-blue-600 hover:underline whitespace-nowrap">
+            View all models →
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+          {POPULAR_MODELS.map((m) => (
+            <Link
+              key={m.id}
+              href={`/vram/${m.id}`}
+              className="p-3 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/40 transition-colors"
+            >
+              <div className="text-xs font-semibold text-slate-900">{m.shortName}</div>
+              <div className="text-[11px] font-mono text-slate-500 mt-0.5">
+                {m.parametersB}B • {m.architecture}
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* Deep Technical Engineering Guide & Methodology */}
       <article className="mt-16 pt-12 border-t border-slate-200 text-slate-700 leading-relaxed space-y-8 text-sm">

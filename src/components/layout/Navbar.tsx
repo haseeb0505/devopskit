@@ -112,6 +112,12 @@ export default function Navbar() {
           </div>
 
           <Link
+            href="/vram"
+            className="hover:text-blue-600 transition-colors font-semibold text-blue-700"
+          >
+            VRAM Guides
+          </Link>
+          <Link
             href="/#ai-calculators"
             className="hover:text-blue-600 transition-colors"
           >
