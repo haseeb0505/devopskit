@@ -69,11 +69,12 @@ export default function RateLimiterRetryStormSimulator() {
     return () => window.clearInterval(id);
   }, [running]);
 
-  const updateConfig = (next: RateLimitSimConfig, spike = 0) => {
+  const updateConfig = (next: RateLimitSimConfig, reset = false, spike = 0) => {
     setConfig(next);
-    if (spike > 0) {
+    if (reset || spike > 0) {
       let s = createRateLimitSimState(next, 77);
-      s = triggerRateLimitSpike(s, spike);
+      if (spike > 0) s = triggerRateLimitSpike(s, spike);
+      for (let i = 0; i < 4; i++) s = stepRateLimitSim(s, 0.15);
       setSim(s);
     } else {
       setSim((prev) => ({ ...prev, config: next }));
@@ -106,8 +107,8 @@ export default function RateLimiterRetryStormSimulator() {
           </button>
           <button
             type="button"
-            onClick={() => setSim((prev) => triggerRateLimitSpike(prev, 60))}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold"
+            onClick={() => setSim((prev) => stepRateLimitSim(triggerRateLimitSpike(prev, 60), 0.15))}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold cursor-pointer"
           >
             <Flame className="h-3.5 w-3.5" /> Trigger Traffic Spike (+60 RPS)
           </button>
@@ -134,8 +135,8 @@ export default function RateLimiterRetryStormSimulator() {
             <button
               key={p.label}
               type="button"
-              onClick={() => updateConfig(p.config, p.spike ?? 0)}
-              className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200"
+              onClick={() => updateConfig(p.config, true, p.spike ?? 0)}
+              className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 cursor-pointer"
             >
               {p.label}
             </button>

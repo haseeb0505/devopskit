@@ -63,8 +63,8 @@ export default function ServerlessConcurrencySimulator() {
           </button>
           <button
             type="button"
-            onClick={() => setSim((prev) => triggerServerlessBurst(prev, 70))}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold"
+            onClick={() => setSim((prev) => stepServerlessSim(triggerServerlessBurst(prev, 70), 0.12))}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer"
           >
             <Flame className="h-3.5 w-3.5" /> +70 Req/s Spike
           </button>

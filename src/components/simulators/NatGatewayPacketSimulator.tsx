@@ -131,9 +131,15 @@ export default function NatGatewayPacketSimulator() {
     return () => window.clearInterval(id);
   }, [running]);
 
-  const updateConfig = (next: NatSimConfig) => {
+  const updateConfig = (next: NatSimConfig, reset = false) => {
     setConfig(next);
-    setSim((prev) => ({ ...prev, config: next }));
+    if (reset) {
+      let s = createNatSimState(next, 101);
+      for (let i = 0; i < 6; i++) s = stepNatSim(s, 0.2);
+      setSim(s);
+    } else {
+      setSim((prev) => ({ ...prev, config: next }));
+    }
   };
 
   const costs = calculateNatFlowCosts(config);
@@ -195,8 +201,8 @@ export default function NatGatewayPacketSimulator() {
             <button
               key={p.label}
               type="button"
-              onClick={() => updateConfig(p.config)}
-              className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 transition-colors"
+              onClick={() => updateConfig(p.config, true)}
+              className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 transition-colors cursor-pointer"
             >
               {p.label}
             </button>
