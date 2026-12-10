@@ -1,201 +1,105 @@
 import Link from "next/link";
-import { Cpu, Cloud, Terminal, Zap, ShieldCheck, ArrowRight } from "lucide-react";
-import { tools, toolsByCategory } from "@/config/tools";
+import { ArrowRight, Brain, Play } from "lucide-react";
+import { tools } from "@/config/tools";
+import { SIMULATORS } from "@/config/simulators";
+import { POPULAR_MODELS } from "@/lib/calculators/vllmHardware";
+import HomeCatalog from "@/components/home/HomeCatalog";
 
 export default function HomePage() {
-  const aiTools = toolsByCategory("ai");
-  const cloudTools = toolsByCategory("cloud");
-  const devTools = toolsByCategory("dev");
+  const featuredModels = POPULAR_MODELS.filter((m) =>
+    ["qwen3-32b", "qwen3-30b-a3b", "llama-3.3-70b", "llama-4-scout", "deepseek-r1-671b", "gemma-3-27b"].includes(m.id)
+  );
 
   return (
     <div className="bg-slate-50 min-h-screen">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-12 pb-16 sm:pt-20 sm:pb-24 border-b border-slate-200 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-mono font-medium mb-6 shadow-2xs">
-            <Zap className="h-3.5 w-3.5 text-blue-600" />
-            <span>{tools.length} High-Utility Cloud FinOps & AI Calculators</span>
-          </div>
+      {/* Clean Editorial Hero */}
+      <section className="bg-white border-b border-slate-200 py-14 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <p className="text-xs font-mono font-semibold uppercase tracking-widest text-blue-600 mb-3">
+              Cloud FinOps &amp; AI Infrastructure Workbench
+            </p>
+            <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.12]">
+              Simulate the system. See the cloud bill before you deploy.
+            </h1>
+            <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+              Interactive simulators, verified 2026 cost calculators, and model-by-model GPU VRAM guides — 100%
+              client-side, no logins, no cookies.
+            </p>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight max-w-4xl mx-auto leading-tight sm:leading-tight">
-            Stop Guessing Your{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">
-              Cloud & AI Bills
-            </span>
-          </h1>
-
-          <p className="mt-6 text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Free, fast, 100% client-side developer calculators. Model token
-            economics, serverless concurrency, egress bandwidth, and cluster
-            efficiency with zero logins, no cookies, and no personal data collection.
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4 text-xs font-mono text-slate-600">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200">
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              <span>No Cookies • No Personal Data</span>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link
+                href="/simulators"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-blue-600 text-white text-sm font-semibold transition-colors"
+              >
+                <Play className="h-3.5 w-3.5" />
+                Explore {SIMULATORS.length} Live Simulators
+              </Link>
+              <Link
+                href="#catalog"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white border border-slate-300 hover:border-slate-400 text-slate-800 text-sm font-semibold transition-colors"
+              >
+                Browse {tools.length} Calculators
+              </Link>
+              <Link
+                href="/vram"
+                className="inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold text-blue-600 hover:text-blue-700"
+              >
+                12×8 VRAM Guides <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200">
-              <Cpu className="h-4 w-4 text-blue-600" />
-              <span>Verified 2026 Rate Cards</span>
-            </div>
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200">
-              <Zap className="h-4 w-4 text-amber-600" />
-              <span>Instant Client Math</span>
+
+            <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap gap-x-8 gap-y-2 text-xs font-mono text-slate-500">
+              <span><strong className="text-slate-900">{SIMULATORS.length}</strong> Interactive Simulators</span>
+              <span><strong className="text-slate-900">{tools.length}</strong> FinOps Calculators</span>
+              <span><strong className="text-slate-900">106</strong> LLM VRAM Pages</span>
+              <span><strong className="text-slate-900">100%</strong> Client-Side</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Main Tools Catalog */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-20">
-        {/* Category 1: AI & LLM */}
-        <section id="ai-calculators" className="scroll-mt-20">
-          <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-200">
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+        {/* Unified Search + Filter Catalog (Simulators + All 18 Calculators) */}
+        <HomeCatalog />
+
+        {/* Clean VRAM Directory Spotlight */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <Cpu className="h-5 w-5 text-blue-600" />
-                <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-                  AI &amp; LLM Token Economics
-                </h2>
+              <div className="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                <Brain className="h-3.5 w-3.5 text-blue-600" />
+                <span>Open-Weight GPU Sizing</span>
               </div>
-              <p className="text-sm text-slate-600">
-                Optimize token consumption, prompt caching, and RAG vector costs
-                across modern models.
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                LLM VRAM Requirements Directory (2026)
+              </h2>
+              <p className="text-sm text-slate-600 mt-1">
+                Pre-computed FP16, FP8, AWQ INT4, and GGUF Q4 tables across RTX 4090/5090, L40S, A100, H100, H200, B200,
+                and MI300X.
               </p>
             </div>
+            <Link
+              href="/vram"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:underline shrink-0"
+            >
+              All 12 models × 8 GPUs <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {aiTools.map((tool) => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {featuredModels.map((m) => (
               <Link
-                key={tool.slug}
-                href={`/tools/${tool.slug}`}
-                className="group p-6 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 hover:shadow-md transition-all flex flex-col justify-between"
+                key={m.id}
+                href={`/vram/${m.id}`}
+                className="group p-3.5 rounded-xl border border-slate-200 hover:border-slate-400 bg-slate-50/50 hover:bg-white transition-all"
               >
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="h-10 w-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 group-hover:bg-blue-100 transition-colors shadow-2xs">
-                      <tool.icon className="h-5 w-5" />
-                    </div>
-                    <span className="text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                      {tool.badge}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors mb-2">
-                    {tool.title}
-                  </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed mb-4">
-                    {tool.description}
-                  </p>
+                <div className="text-xs font-bold text-slate-900 group-hover:text-blue-600 truncate">
+                  {m.shortName}
                 </div>
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
-                  <span className="text-blue-600 font-medium">{tool.highlight}</span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold whitespace-nowrap shadow-xs group-hover:bg-blue-700 transition-colors">
-                    Open Tool <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* Category 2: Cloud FinOps */}
-        <section id="cloud-finops" className="scroll-mt-20">
-          <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-200">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <Cloud className="h-5 w-5 text-indigo-600" />
-                <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-                  Cloud FinOps &amp; Infrastructure
-                </h2>
-              </div>
-              <p className="text-sm text-slate-600">
-                Model compute, bandwidth egress, database growth, and Kubernetes
-                cluster allocation.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {cloudTools.map((tool) => (
-              <Link
-                key={tool.slug}
-                href={`/tools/${tool.slug}`}
-                className="group p-6 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 hover:shadow-md transition-all flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="h-10 w-10 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600 group-hover:bg-indigo-100 transition-colors shadow-2xs">
-                      <tool.icon className="h-5 w-5" />
-                    </div>
-                    <span className="text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                      {tool.badge}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors mb-2">
-                    {tool.title}
-                  </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed mb-4">
-                    {tool.description}
-                  </p>
-                </div>
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
-                  <span className="text-indigo-600 font-medium">{tool.highlight}</span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold whitespace-nowrap shadow-xs group-hover:bg-indigo-700 transition-colors">
-                    Open Tool <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* Category 3: Developer Utilities */}
-        <section id="developer-utilities" className="scroll-mt-20">
-          <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-200">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <Terminal className="h-5 w-5 text-emerald-600" />
-                <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-                  Developer &amp; Backend Utilities
-                </h2>
-              </div>
-              <p className="text-sm text-slate-600">
-                Essential inspection tools running strictly in-browser without
-                sending payloads over the wire.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {devTools.map((tool) => (
-              <Link
-                key={tool.slug}
-                href={`/tools/${tool.slug}`}
-                className="group p-6 rounded-2xl border border-slate-200 bg-white hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="h-10 w-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 group-hover:bg-emerald-100 transition-colors shadow-2xs">
-                      <tool.icon className="h-5 w-5" />
-                    </div>
-                    <span className="text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                      {tool.badge}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-bold text-slate-900 group-hover:text-emerald-600 transition-colors mb-2">
-                    {tool.title}
-                  </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed mb-4">
-                    {tool.description}
-                  </p>
-                </div>
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
-                  <span className="text-emerald-600 font-medium">{tool.highlight}</span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold whitespace-nowrap shadow-xs group-hover:bg-emerald-700 transition-colors">
-                    Open Tool <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
-                  </span>
+                <div className="text-[11px] font-mono text-slate-500 mt-1">
+                  {m.parametersB}B · {m.architecture}
                 </div>
               </Link>
             ))}

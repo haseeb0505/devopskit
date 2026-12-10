@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Zap } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import ToolSidebar from "./ToolSidebar";
 import RelatedTools from "./RelatedTools";
 
@@ -59,16 +59,10 @@ export default function ToolShell({
 
             {/* Tool Header */}
             <div className="mb-8 border-b border-slate-200 pb-6">
-              <div className="flex flex-wrap items-center gap-2.5 mb-3">
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 font-mono shadow-2xs">
-                  {category}
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono flex items-center gap-1 shadow-2xs">
-                  <Zap className="h-3 w-3" />
-                  {badge}
-                </span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
+              <p className="text-xs font-mono font-semibold uppercase tracking-widest text-blue-600 mb-2">
+                {category} · {badge}
+              </p>
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight mb-2.5">
                 {title}
               </h1>
               <p className="text-base text-slate-600 max-w-3xl leading-relaxed">

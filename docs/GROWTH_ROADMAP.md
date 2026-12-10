@@ -20,6 +20,9 @@
   - `/vram` directory + 12 `/vram/[model]` hubs + 93 feasible `/vram/[model]/[gpu]` detail pages.
 - [x] **Embeddable Widgets System:**
   - Chromeless, ad-free `/embed/[slug]` routes (`noindex, follow`) + 1-click `"Embed"` iframe snippet with DevOpsKit credit link.
+- [x] **Design Unification Pass:**
+  - Clean Light Editorial aesthetic (Stripe/Vercel light) + dark interactive simulator canvases.
+  - Simplified 4-link `Navbar` + mobile drawer; unified `HomeCatalog` with instant search + category filter pills + 3-column grid featuring all 5 simulators, 18 calculators, and `/vram` spotlight; unified `ToolSidebar` (with Simulators section) and `ToolShell` headers.
 
 ---
 
