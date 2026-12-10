@@ -66,6 +66,7 @@
 - [ ] Request indexing for `/simulators/aws-nat-gateway-flow`, `/simulators/k8s-autoscaling`, `/simulators/serverless-concurrency`, and `/simulators/rate-limiter-retry-storm`
 
 ### Weekly Launch Calendar
+> **Full ready-to-paste copy (Reddit, X thread, Show HN, 15s demo script & Dev.to canonical cross-post):** see `docs/LAUNCH_KIT_WAVE1.md`.
 - [ ] **Wave 1 (`r/LocalLLaMA` + X):** LLM Continuous Batching & KV Cache Simulator + 12×8 `/vram` Guides
 - [ ] **Wave 2 (`r/aws` + X):** AWS NAT Gateway & VPC Egress Packet-Flow Simulator + Auditor
 - [ ] **Wave 3 (Show HN):** DevOpsKit Interactive FinOps Simulators ("Simulate the system, then see the bill")
