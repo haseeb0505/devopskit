@@ -3,6 +3,7 @@
 > **Rule for AI agents:** Keep this file up to date whenever features ship, launches go live, or the user mentions a new idea/request while working on another task (log mid-task ideas in the **Inbox / Ideas Backlog** section below so nothing is forgotten).
 
 **Last updated:** 2026-12-10
+> **Complete Research & Audit Report:** See `docs/SEO_GEO_MONETIZATION_MASTER_REPORT.md` for full 2025–2026 Google/GEO research, Reddit case studies, competitor teardowns, 8 live codebase SEO bugs to fix (P0), and highest-ROI monetization math.
 
 ---
 
@@ -125,16 +126,29 @@
 *(Capture any mid-task ideas or user requests here so nothing gets lost.)*
 
 ### Completed SEO/GEO Upgrades (2026-12-10)
-- [x] **P0 Technical Audit Fix:** Published `public/data/pricing.json` (fixing 404 in `Dataset` JSON-LD across all 18 calculators) + added site-wide default `og:image` (`public/og-default.jpg`) in `layout.tsx` and `seo.ts` + added explicit canonicals on `/`, `/about`, `/contact`, `/privacy-policy`, `/terms`.
+- [x] **Deep SEO/GEO Audit & Master Report:** Audited all 143 built HTML files and documented 8 concrete P0 fixes + Reddit feature gaps + Highest-ROI monetization math in `docs/SEO_GEO_MONETIZATION_MASTER_REPORT.md`.
+- [x] **P0 Technical Audit Fix (Part 1):** Published `public/data/pricing.json` (fixing 404 in `Dataset` JSON-LD across all 18 calculators) + added site-wide default `og:image` (`public/og-default.jpg`) in `layout.tsx` and `seo.ts` + added explicit canonicals on `/`, `/about`, `/contact`, `/privacy-policy`, `/terms`.
+- [ ] **P0 Technical Audit Fix (Part 2 — 8 Bugs Found in `out/` Audit):**
+  - Fix double `| DevOpsKit | DevOpsKit` titles (`blog/[slug]/page.tsx`, `reports/2026-llm-cloud-pricing-index/page.tsx`) & trim long titles ≤ 64 chars.
+  - Comment out dummy `pub-0000000000000000` in `public/ads.txt`.
+  - Replace `lastModified: new Date()` with real static dates in `src/app/sitemap.ts`.
+  - Add `og:image` + Twitter cards to `/vram/[model]/[gpu]/page.tsx`.
+  - Add `public/_headers` + `_redirects`, compress 560–757 KB hero JPGs <130 KB + `fetchPriority="high"`, and add `BreadcrumbList` JSON-LD to `seo.ts`, simulators, and blog.
 - [x] **P2 Citation Magnet Report:** Built `/reports/2026-llm-cloud-pricing-index` with 4 verified 2026 benchmark tables, downloadable CC BY 4.0 JSON dataset, primary vendor source links, and `Article` + `Dataset` + `FAQPage` JSON-LD.
 - [x] **P3 GEO Atomic Answer Blocks:** Added `GeoAnswerBox` (45–60 word direct answers, exact formulas, `"Rates verified: Dec 2026"` badge, and official AWS/GCP/Anthropic/OpenAI/vLLM primary citations) to the top 6 highest-impression calculators.
 - [x] **Engineering Blog (`/blog`):** Live with first 3 simulator-embedded FinOps deep dives + bespoke 16:9 dark isometric hero images.
 - [x] **IndexNow Instant Indexing:** Live key file + `npm run indexnow` + `.github/workflows/indexnow.yml` auto-ping on every deploy.
 
 ### Upcoming Priority Queue (P1, P4, P5)
-- [ ] **P1 — Entity Mentions & Curated Dev Newsletters (Immediate Distribution):**
+- [ ] **P1 — Entity Mentions, F5Bot & Curated Dev Newsletters (Immediate Distribution):**
   - Submit DevOpsKit's 8 interactive 3D/2D simulators to free curated newsletters: **Console.dev** (`console.dev/submit`), **TLDR DevOps / TLDR AI**, **DevOps Weekly**, **KubeWeekly** (CNCF), and **Bytes.dev**.
+  - Set up free **F5Bot** keyword alerts (`"NAT gateway bill"`, `"how much VRAM"`, `"Lambda vs Cloud Run"`, `"vLLM OOM"`, `"AWS egress cost"`) on Reddit/HN.
   - Execute Wave 1 (`r/LocalLLaMA` + X + Dev.to canonical), Wave 2 (`r/aws`), Wave 3 (`Show HN`), Wave 4 (`r/kubernetes`).
+- [ ] **P2 — Reddit-Requested Calculator Gaps & Blog #4–#12:**
+  - Add **Local GPU Buy + Electricity (`$/kWh`) vs. Cloud Rent vs. API Breakeven** tab inside `vllm-gpu-hardware-profiler`.
+  - Add **Unit Economics Mode (`$/1,000 tasks`)** & **Retry/Failure Rate %** multiplier to `ai-agent-cost-estimator`.
+  - Build **CloudWatch Logs (`$0.50/GB`) & Datadog Observability Egress Calculator**.
+  - Publish Blog #4–#12 to pass the 10–15 article AdSense editorial gate.
 - [ ] **P4 — Product-Led Backlinks (Embeds + Open-Source Companion CLI):**
   - Reach out to 10–15 Dev.to / Hashnode / Substack cloud authors who wrote about AWS NAT Gateway, vLLM, or Lambda pricing and offer free ad-free `/embed/*` 3D simulator iframes (earns permanent dofollow backlinks).
   - Release a lightweight open-source GitHub CLI companion (e.g., `npx devopskit-vram Qwen3-32B`) linking back to `devopskit.tools/vram` to build GitHub stars and `"devopskit"` brand searches.
