@@ -17,11 +17,20 @@ export function generateToolMetadata(
       description,
       url,
       type: "website",
+      images: [
+        {
+          url: `${siteConfig.url}/og-default.jpg`,
+          width: 1200,
+          height: 675,
+          alt: `${title} — DevOpsKit`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: `${title} | ${siteConfig.shortName}`,
       description,
+      images: [`${siteConfig.url}/og-default.jpg`],
     },
   };
 }

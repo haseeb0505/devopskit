@@ -48,7 +48,7 @@
 ## 3. Launch Tracker & Ready-to-Post Copy
 
 ### Current Snapshot (2026-12-10)
-- **165 static pages live** (18 calculators, 106 `/vram` model×GPU guides, **8 live 3D/2D simulators**, 17 ad-free `/embed/*` widgets, **`/blog` + 3 FinOps deep-dive articles with embedded live simulators**).
+- **166 static pages live** (143 indexable in `sitemap.xml`: 18 calculators, 106 `/vram` model×GPU guides, **8 live 3D/2D simulators**, 17 ad-free `/embed/*` widgets, **`/blog` + 3 FinOps deep-dive articles with bespoke 16:9 hero art**, **`/reports/2026-llm-cloud-pricing-index`** citation report + `/data/pricing.json` CC BY 4.0 dataset, GEO atomic answer boxes + primary vendor citations on top 6 calculators, site-wide `og:image`, and IndexNow auto-ping).
 - **36/36 unit tests passing**, clean editorial light UI + dark/light 3D/2D isometric flagship cockpit across all 8 simulators.
 
 ### Master 6-Week Execution Plan
@@ -121,12 +121,26 @@
 
 ---
 
-## 4. Inbox / Ideas Backlog
+## 4. Inbox / Ideas Backlog & Senior SEO/GEO Future Plan
 *(Capture any mid-task ideas or user requests here so nothing gets lost.)*
-- **Engineering & FinOps Blog (`/blog`):** Build *after* Wave 1 launch. Focused strictly on Cloud FinOps & AI Infra deep-dives (no generic tech news) where every article embeds a live `/embed/{slug}` simulator/calculator, then cross-post to Dev.to & Hashnode with `canonical_url` back to `devopskit.tools` (also boosts AdSense approval). First 3 posts:
-  1. *How vLLM Continuous Batching Cuts Self-Hosted LLM Cost by 10×* (embeds `llm-kv-cache-batching`)
-  2. *The $1,200/mo AWS NAT Gateway S3 Trap (Interactive Demo + Terraform Fix)* (embeds `aws-nat-gateway-flow`)
-  3. *AWS Lambda Pricing in 2026: x86 vs Graviton, Concurrency & When Cloud Run Wins* (embeds `serverless-concurrency`)
-- Dark/light canvas toggle inside simulators (shipped on all 5 live simulators; keep site-wide light editorial theme).
-- Quarterly "Cloud Egress & LLM API Pricing Index" link-magnet report (Q1 2027).
-- Automated GitHub Actions pricing sync pipeline (`.github/workflows/pricing-sync.yml`).
+
+### Completed SEO/GEO Upgrades (2026-12-10)
+- [x] **P0 Technical Audit Fix:** Published `public/data/pricing.json` (fixing 404 in `Dataset` JSON-LD across all 18 calculators) + added site-wide default `og:image` (`public/og-default.jpg`) in `layout.tsx` and `seo.ts` + added explicit canonicals on `/`, `/about`, `/contact`, `/privacy-policy`, `/terms`.
+- [x] **P2 Citation Magnet Report:** Built `/reports/2026-llm-cloud-pricing-index` with 4 verified 2026 benchmark tables, downloadable CC BY 4.0 JSON dataset, primary vendor source links, and `Article` + `Dataset` + `FAQPage` JSON-LD.
+- [x] **P3 GEO Atomic Answer Blocks:** Added `GeoAnswerBox` (45–60 word direct answers, exact formulas, `"Rates verified: Dec 2026"` badge, and official AWS/GCP/Anthropic/OpenAI/vLLM primary citations) to the top 6 highest-impression calculators.
+- [x] **Engineering Blog (`/blog`):** Live with first 3 simulator-embedded FinOps deep dives + bespoke 16:9 dark isometric hero images.
+- [x] **IndexNow Instant Indexing:** Live key file + `npm run indexnow` + `.github/workflows/indexnow.yml` auto-ping on every deploy.
+
+### Upcoming Priority Queue (P1, P4, P5)
+- [ ] **P1 — Entity Mentions & Curated Dev Newsletters (Immediate Distribution):**
+  - Submit DevOpsKit's 8 interactive 3D/2D simulators to free curated newsletters: **Console.dev** (`console.dev/submit`), **TLDR DevOps / TLDR AI**, **DevOps Weekly**, **KubeWeekly** (CNCF), and **Bytes.dev**.
+  - Execute Wave 1 (`r/LocalLLaMA` + X + Dev.to canonical), Wave 2 (`r/aws`), Wave 3 (`Show HN`), Wave 4 (`r/kubernetes`).
+- [ ] **P4 — Product-Led Backlinks (Embeds + Open-Source Companion CLI):**
+  - Reach out to 10–15 Dev.to / Hashnode / Substack cloud authors who wrote about AWS NAT Gateway, vLLM, or Lambda pricing and offer free ad-free `/embed/*` 3D simulator iframes (earns permanent dofollow backlinks).
+  - Release a lightweight open-source GitHub CLI companion (e.g., `npx devopskit-vram Qwen3-32B`) linking back to `devopskit.tools/vram` to build GitHub stars and `"devopskit"` brand searches.
+- [ ] **P5 — Second pSEO Cluster (`/compare/*`) + Blog #4–#6 + Day-30 GSC Striking-Distance Loop:**
+  - Wait until `/vram` (106 pages) indexes cleanly in GSC first.
+  - Build `/compare/*` top 15 LLM Model-vs-Model cost comparison pages (e.g., `gpt-4o-vs-gemini-2-5-flash`, `claude-3-7-vs-deepseek-r1`, `self-hosted-qwen3-vs-gpt-4o`) with interactive crossover charts.
+  - Publish Blog Articles #4–#6 (Prompt Caching Timestamp Bug, Cloudflare R2 vs S3 Egress Purge Stampede, Karpenter vs CA Bin-Packing) with bespoke 16:9 hero art.
+  - At Day 30, export GSC queries ranking positions **5–20** and expand those exact pages with targeted H2s + atomic answer blocks to climb into top 3.
+  - Note: Skip `llms.txt` chasing (300k-domain SE Ranking study proved zero measurable AI search lift).

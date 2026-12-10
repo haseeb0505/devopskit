@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ChevronRight, Play } from "lucide-react";
 import ToolSidebar from "./ToolSidebar";
 import RelatedTools from "./RelatedTools";
+import GeoAnswerBox from "@/components/tools/GeoAnswerBox";
 import { getTool } from "@/config/tools";
 import { SIMULATORS, simulatorHref } from "@/config/simulators";
 
@@ -90,6 +91,8 @@ export default function ToolShell({
 
             {/* Main Content Area */}
             {children}
+
+            {slug && <GeoAnswerBox slug={slug} />}
 
             {slug && <RelatedTools slug={slug} />}
           </div>

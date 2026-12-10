@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...SIMULATORS.map((s) => simulatorHref(s.slug)),
     "/blog",
     ...BLOG_POSTS.map((p) => blogHref(p.slug)),
+    "/reports/2026-llm-cloud-pricing-index",
     "/vram",
     "/about",
     "/contact",
@@ -36,7 +37,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority:
       route === ""
         ? 1.0
-        : route.startsWith("/tools/") || route.startsWith("/simulators") || route.startsWith("/blog") || route === "/vram"
+        : route.startsWith("/tools/") || route.startsWith("/simulators") || route.startsWith("/blog") || route.startsWith("/reports") || route === "/vram"
           ? 0.9
           : route.startsWith("/vram/")
             ? 0.8

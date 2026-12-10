@@ -39,11 +39,20 @@ export const metadata: Metadata = {
     title: siteConfig.name,
     description: siteConfig.description,
     siteName: siteConfig.shortName,
+    images: [
+      {
+        url: `${siteConfig.url}/og-default.jpg`,
+        width: 1200,
+        height: 675,
+        alt: "DevOpsKit — Interactive 3D/2D Cloud FinOps & LLM Cost Simulators",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: siteConfig.name,
     description: siteConfig.description,
+    images: [`${siteConfig.url}/og-default.jpg`],
   },
   robots: {
     index: true,

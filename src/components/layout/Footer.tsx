@@ -88,6 +88,14 @@ export default function Footer() {
               </li>
               <li>
                 <Link
+                  href="/reports/2026-llm-cloud-pricing-index"
+                  className="hover:text-blue-600 transition-colors"
+                >
+                  2026 Pricing Index Report
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/about"
                   className="hover:text-blue-600 transition-colors"
                 >
