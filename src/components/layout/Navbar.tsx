@@ -2,11 +2,13 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { Terminal, Cpu, Cloud, ShieldCheck, ChevronDown } from "lucide-react";
 import { toolHref, toolsByCategory } from "@/config/tools";
 
 export default function Navbar() {
+  const pathname = usePathname();
   const [toolsOpen, setToolsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -26,6 +28,8 @@ export default function Navbar() {
     { name: "Cloud FinOps", icon: Cloud, color: "text-indigo-600", bg: "bg-indigo-50", tools: toolsByCategory("cloud") },
     { name: "Developer Utilities", icon: Terminal, color: "text-emerald-600", bg: "bg-emerald-50", tools: toolsByCategory("dev") },
   ];
+
+  if (pathname?.startsWith("/embed")) return null;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md">

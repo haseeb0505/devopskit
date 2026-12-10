@@ -1,9 +1,14 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { Shield } from "lucide-react";
 import { toolHref, tools } from "@/config/tools";
 
 export default function Footer() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/embed")) return null;
   const currentYear = new Date().getFullYear();
 
   return (
