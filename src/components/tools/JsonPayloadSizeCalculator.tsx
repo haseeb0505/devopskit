@@ -141,7 +141,7 @@ export default function JsonPayloadSizeCalculator() {
         {/* Editor */}
         <div className="lg:col-span-6 flex flex-col bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-            <h3 className="font-semibold text-slate-900 text-base">JSON Payload Editor</h3>
+            <h2 className="font-semibold text-slate-900 text-base">JSON Payload Editor</h2>
             <span
               className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-medium ${
                 isValidJson
@@ -197,7 +197,7 @@ export default function JsonPayloadSizeCalculator() {
         {/* Metrics */}
         <div className="lg:col-span-6 space-y-6">
           <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-slate-900 text-base">Payload Weight Breakdown</h3>
+            <h2 className="font-semibold text-slate-900 text-base">Payload Weight Breakdown</h2>
             <button
               onClick={handleCopy}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100 text-xs font-mono font-medium transition-colors shadow-2xs"

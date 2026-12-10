@@ -17,9 +17,9 @@ export default function EventLog({ events, dark = true }: { events: SimEvent[]; 
       }`}
     >
       <div className="flex items-center justify-between">
-        <h3 className={`text-xs font-bold tracking-wide ${dark ? "text-slate-100" : "text-slate-900"}`}>
+        <h2 className={`text-xs font-bold tracking-wide ${dark ? "text-slate-100" : "text-slate-900"}`}>
           What just happened
-        </h3>
+        </h2>
         <span className="text-[10px] font-mono text-slate-500">live event feed</span>
       </div>
 

@@ -58,7 +58,7 @@ export default function NatGatewayAuditor() {
         {/* Left Inputs */}
         <div className="lg:col-span-6 space-y-6 bg-white border border-slate-200 shadow-sm rounded-2xl p-6">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h3 className="font-semibold text-slate-900 text-base">VPC Topology & Traffic Profile</h3>
+            <h2 className="font-semibold text-slate-900 text-base">VPC Topology & Traffic Profile</h2>
             <span className="text-xs text-amber-600 bg-amber-50 px-2 py-0.5 rounded font-mono font-medium">
               AWS US-East-1 Rates
             </span>
@@ -239,7 +239,7 @@ export default function NatGatewayAuditor() {
           {/* Bill Comparison Card */}
           <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-base">Monthly Billing Audit & Savings</h3>
+              <h2 className="font-bold text-slate-900 text-base">Monthly Billing Audit & Savings</h2>
               <span className="text-xs px-2.5 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800">
                 ${results.monthlySavings.toLocaleString()}/mo Identified Waste
               </span>
@@ -287,7 +287,7 @@ export default function NatGatewayAuditor() {
 
             {/* Findings & Warnings */}
             <div className="space-y-3 pt-3">
-              <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Audit Findings & Traps</h4>
+              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Audit Findings & Traps</h3>
               {results.findings.length === 0 ? (
                 <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />

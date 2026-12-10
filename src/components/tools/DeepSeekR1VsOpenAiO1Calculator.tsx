@@ -78,7 +78,7 @@ export default function DeepSeekR1VsOpenAiO1Calculator() {
         {/* Left Inputs */}
         <div className="lg:col-span-6 space-y-6 bg-white border border-slate-200 shadow-sm rounded-2xl p-6">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h3 className="font-semibold text-slate-900 text-base">Reasoning & Token Volume</h3>
+            <h2 className="font-semibold text-slate-900 text-base">Reasoning & Token Volume</h2>
             <span className="text-xs text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded font-mono font-medium">
               Verified 2026 Rates
             </span>
@@ -158,7 +158,7 @@ export default function DeepSeekR1VsOpenAiO1Calculator() {
         <div className="lg:col-span-6 space-y-6">
           <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-6">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-base">Reasoning Model Comparison</h3>
+              <h2 className="font-bold text-slate-900 text-base">Reasoning Model Comparison</h2>
               <span className="text-xs px-2.5 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800">
                 DeepSeek is ~{ratio}x Cheaper
               </span>

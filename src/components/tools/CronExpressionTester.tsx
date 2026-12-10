@@ -46,7 +46,7 @@ export default function CronExpressionTester() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-6 space-y-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h3 className="font-semibold text-slate-900 text-base">Cron Evaluator</h3>
+            <h2 className="font-semibold text-slate-900 text-base">Cron Evaluator</h2>
             <span className="text-xs text-emerald-700 font-mono font-medium">Standard 5-Field</span>
           </div>
 
@@ -153,9 +153,9 @@ export default function CronExpressionTester() {
 
           <div className="p-6 rounded-2xl border border-slate-200 bg-white shadow-sm space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-mono uppercase tracking-wider text-slate-500 font-semibold">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-slate-500 font-semibold">
                 Upcoming Execution Timestamps (Simulated UTC)
-              </h4>
+              </h3>
               <button
                 onClick={handleCopy}
                 className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 font-mono font-medium"

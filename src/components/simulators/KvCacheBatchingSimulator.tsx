@@ -791,7 +791,7 @@ export default function KvCacheBatchingSimulator() {
 
           {/* "Try this" Guided Experiments Card */}
           <div className={`rounded-xl border p-4 space-y-2.5 text-xs ${dark ? "bg-[#0d1526] border-slate-800 text-slate-300" : "bg-white border-slate-200 text-slate-700"}`}>
-            <h3 className={`font-bold text-xs ${dark ? "text-white" : "text-slate-900"}`}>Try this</h3>
+            <h2 className={`font-bold text-xs ${dark ? "text-white" : "text-slate-900"}`}>Try this</h2>
             <ul className="space-y-2 list-disc pl-4 leading-relaxed">
               <li>
                 Switch to <strong className={dark ? "text-white" : "text-slate-900"}>Static</strong> batching — watch

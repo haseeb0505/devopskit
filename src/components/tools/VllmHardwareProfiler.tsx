@@ -81,7 +81,7 @@ export default function VllmHardwareProfiler() {
         {/* Left Inputs Panel */}
         <div className="lg:col-span-6 space-y-6 bg-white border border-slate-200 shadow-sm rounded-2xl p-6">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h3 className="font-semibold text-slate-900 text-base">Model & Workload Profile</h3>
+            <h2 className="font-semibold text-slate-900 text-base">Model & Workload Profile</h2>
             <span className="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded font-mono font-medium">
               vLLM v0.6+ Architecture
             </span>
@@ -225,9 +225,9 @@ export default function VllmHardwareProfiler() {
 
           {/* Hardware Configuration Header */}
           <div className="pt-4 border-t border-slate-100 space-y-4">
-            <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
               Cluster GPU Selection & Parallelism
-            </h4>
+            </h3>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -304,9 +304,9 @@ export default function VllmHardwareProfiler() {
                 ) : (
                   <Cpu className="h-5 w-5 text-emerald-600 shrink-0" />
                 )}
-                <h3 className="font-bold text-base">
+                <h2 className="font-bold text-base">
                   {results.isOOM ? "Out Of Memory (OOM) Crash Risk" : "Cluster Sizing: Valid & Production Ready"}
-                </h3>
+                </h2>
               </div>
               <span
                 className={`text-xs px-2.5 py-0.5 rounded-full font-mono font-bold ${

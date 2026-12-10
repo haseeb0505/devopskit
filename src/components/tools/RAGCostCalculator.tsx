@@ -37,7 +37,7 @@ export default function RAGCostCalculator() {
         {/* Controls */}
         <div className="lg:col-span-6 space-y-6 bg-white border border-slate-200 shadow-sm rounded-2xl p-6">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h3 className="font-semibold text-slate-900 text-base">Pipeline Parameters</h3>
+            <h2 className="font-semibold text-slate-900 text-base">Pipeline Parameters</h2>
             <span className="text-xs text-blue-600 font-mono font-medium">Chunks &amp; Vectors</span>
           </div>
 
@@ -180,7 +180,7 @@ export default function RAGCostCalculator() {
         {/* Readouts */}
         <div className="lg:col-span-6 space-y-6">
           <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-slate-900 text-base">Capacity &amp; Cost Projection</h3>
+            <h2 className="font-semibold text-slate-900 text-base">Capacity &amp; Cost Projection</h2>
             <div className="flex items-center gap-2">
               <button
                 type="button"

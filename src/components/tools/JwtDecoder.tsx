@@ -119,9 +119,9 @@ export default function JwtDecoder() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="p-5 rounded-2xl border border-slate-200 bg-white shadow-sm space-y-3">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-            <h4 className="text-xs font-mono uppercase tracking-wider text-red-600 font-semibold">
+            <h2 className="text-xs font-mono uppercase tracking-wider text-red-600 font-semibold">
               Header (Algorithm &amp; Type)
-            </h4>
+            </h2>
             <span className="text-[11px] text-slate-400 font-mono">
               {parts[0] ? `${parts[0].length} chars` : ""}
             </span>
@@ -133,9 +133,9 @@ export default function JwtDecoder() {
 
         <div className="p-5 rounded-2xl border border-slate-200 bg-white shadow-sm space-y-3">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-            <h4 className="text-xs font-mono uppercase tracking-wider text-indigo-600 font-semibold">
+            <h2 className="text-xs font-mono uppercase tracking-wider text-indigo-600 font-semibold">
               Payload Claims
-            </h4>
+            </h2>
             <div className="flex items-center gap-2">
               {expTimestamp && (
                 <span

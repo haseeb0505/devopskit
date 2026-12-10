@@ -147,7 +147,7 @@ spec:
         {/* Left Inputs: Pods & DaemonSets */}
         <div className="lg:col-span-6 space-y-6 bg-white border border-slate-200 shadow-sm rounded-2xl p-6">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h3 className="font-semibold text-slate-900 text-base">Cluster Workload Manifest</h3>
+            <h2 className="font-semibold text-slate-900 text-base">Cluster Workload Manifest</h2>
             <span className="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded font-mono font-medium">
               Real 2D Bin Packing
             </span>
@@ -281,7 +281,7 @@ spec:
           {/* Main Comparison Hero Card */}
           <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-6">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-base">FinOps Sizing & Waste Simulation</h3>
+              <h2 className="font-bold text-slate-900 text-base">FinOps Sizing & Waste Simulation</h2>
               <span className="text-xs px-2.5 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800">
                 Save ${results.monthlyDollarSavingsKarpenter.toLocaleString()}/mo
               </span>
@@ -326,9 +326,9 @@ spec:
 
             {/* Karpenter Provisioned Node Mix */}
             <div className="space-y-2 pt-2">
-              <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                 Karpenter Right-Sized Node Allocation
-              </h4>
+              </h3>
               <div className="grid grid-cols-3 gap-2">
                 {results.karpenterNodes.map((n, i) => (
                   <div key={i} className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-center">

@@ -30,7 +30,7 @@ export default function ApiRateLimitCalculator() {
         {/* Controls */}
         <div className="lg:col-span-6 space-y-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h3 className="font-semibold text-slate-900 text-base">Traffic Parameters</h3>
+            <h2 className="font-semibold text-slate-900 text-base">Traffic Parameters</h2>
             <span className="text-xs text-amber-700 font-mono font-medium">Token-Bucket Model</span>
           </div>
 
@@ -142,7 +142,7 @@ export default function ApiRateLimitCalculator() {
         {/* Readouts */}
         <div className="lg:col-span-6 space-y-6">
           <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-slate-900 text-base">Rate Limiter Sizing</h3>
+            <h2 className="font-semibold text-slate-900 text-base">Rate Limiter Sizing</h2>
             <button
               onClick={handleCopy}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100 text-xs font-mono font-medium transition-colors shadow-2xs"
