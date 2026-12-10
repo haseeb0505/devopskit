@@ -32,6 +32,7 @@ export default function Gpt4oVsClaudePage() {
 
   return (
     <ToolShell
+      slug="gpt-4o-vs-claude-3-7-sonnet-cost"
       title="GPT-4o vs Claude 3.7 Sonnet Cost Calculator"
       description="Compare API token expenses side-by-side between OpenAI's GPT-4o and Anthropic's Claude 3.7 Sonnet. Model input volume, output length, and evaluate the 90% caching discount crossover point."
       category="AI & LLM"

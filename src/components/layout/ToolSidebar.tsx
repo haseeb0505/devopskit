@@ -2,169 +2,32 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Brain,
-  Layers,
-  Database,
-  Bot,
-  Cloud,
-  ArrowRightLeft,
-  Globe,
-  HardDrive,
-  Box,
-  Clock,
-  Key,
-  FileJson,
-  Gauge,
-  ChevronRight,
-} from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { categories, toolHref, toolsByCategory } from "@/config/tools";
 
-const tools = [
-  {
-    category: "AI & LLM",
-    color: "blue",
-    items: [
-      {
-        name: "vLLM GPU Hardware Profiler",
-        href: "/tools/vllm-gpu-hardware-profiler",
-        icon: Brain,
-        short: "vLLM GPU Sizer ★",
-      },
-      {
-        name: "GPT-4o vs Claude 3.7",
-        href: "/tools/gpt-4o-vs-claude-3-7-sonnet-cost",
-        icon: ArrowRightLeft,
-        short: "GPT-4o vs Claude 3.7",
-      },
-      {
-        name: "DeepSeek R1 vs o1",
-        href: "/tools/deepseek-r1-vs-openai-o1-cost",
-        icon: Brain,
-        short: "DeepSeek R1 vs o1",
-      },
-      {
-        name: "LLM API Cost Calculator",
-        href: "/tools/llm-api-cost-calculator",
-        icon: Brain,
-        short: "LLM Costs",
-      },
-      {
-        name: "Prompt Caching Calculator",
-        href: "/tools/prompt-caching-calculator",
-        icon: Layers,
-        short: "Prompt Caching",
-      },
-      {
-        name: "RAG Embedding Cost",
-        href: "/tools/rag-embedding-cost-calculator",
-        icon: Database,
-        short: "RAG Embedding",
-      },
-      {
-        name: "AI Agent Cost Estimator",
-        href: "/tools/ai-agent-cost-estimator",
-        icon: Bot,
-        short: "AI Agent Cost",
-      },
-    ],
-  },
-  {
-    category: "Cloud FinOps",
-    color: "violet",
-    items: [
-      {
-        name: "AWS NAT Gateway Auditor",
-        href: "/tools/aws-nat-gateway-cost-auditor",
-        icon: Globe,
-        short: "NAT Gateway Audit ★",
-      },
-      {
-        name: "K8s Karpenter Simulator",
-        href: "/tools/k8s-karpenter-bin-packing-simulator",
-        icon: Box,
-        short: "Karpenter Sizing ★",
-      },
-      {
-        name: "Cloud Run vs Lambda",
-        href: "/tools/cloud-run-vs-lambda-cost",
-        icon: ArrowRightLeft,
-        short: "Run vs Lambda",
-      },
-      {
-        name: "Cloud Egress Calculator",
-        href: "/tools/cloud-egress-cost-calculator",
-        icon: Globe,
-        short: "Egress Cost",
-      },
-      {
-        name: "Cloud SQL Storage",
-        href: "/tools/cloud-sql-storage-calculator",
-        icon: HardDrive,
-        short: "SQL Storage",
-      },
-      {
-        name: "K8s Node Bin Packing",
-        href: "/tools/k8s-node-bin-packing",
-        icon: Box,
-        short: "K8s Packing",
-      },
-    ],
-  },
-  {
-    category: "Developer Utilities",
-    color: "emerald",
-    items: [
-      {
-        name: "Cron Expression Tester",
-        href: "/tools/cron-expression-tester",
-        icon: Clock,
-        short: "Cron Tester",
-      },
-      {
-        name: "JWT Decoder & Inspector",
-        href: "/tools/jwt-decoder-inspector",
-        icon: Key,
-        short: "JWT Decoder",
-      },
-      {
-        name: "JSON Payload Size",
-        href: "/tools/json-payload-size-calculator",
-        icon: FileJson,
-        short: "JSON Size",
-      },
-      {
-        name: "API Rate Limit Calculator",
-        href: "/tools/api-rate-limit-calculator",
-        icon: Gauge,
-        short: "Rate Limits",
-      },
-    ],
-  },
+const sections = [
+  { category: categories.ai.label, color: "blue", items: toolsByCategory("ai") },
+  { category: categories.cloud.label, color: "violet", items: toolsByCategory("cloud") },
+  { category: categories.dev.label, color: "emerald", items: toolsByCategory("dev") },
 ];
 
-const colorMap: Record<string, { bg: string; text: string; dot: string; activeBg: string; activeText: string; activeBorder: string }> = {
+const colorMap: Record<string, { text: string; dot: string; activeBg: string; activeBorder: string }> = {
   blue: {
-    bg: "bg-blue-50",
     text: "text-blue-700",
     dot: "bg-blue-400",
     activeBg: "bg-blue-50",
-    activeText: "text-blue-700",
     activeBorder: "border-blue-500",
   },
   violet: {
-    bg: "bg-violet-50",
     text: "text-violet-700",
     dot: "bg-violet-400",
     activeBg: "bg-violet-50",
-    activeText: "text-violet-700",
     activeBorder: "border-violet-500",
   },
   emerald: {
-    bg: "bg-emerald-50",
     text: "text-emerald-700",
     dot: "bg-emerald-400",
     activeBg: "bg-emerald-50",
-    activeText: "text-emerald-700",
     activeBorder: "border-emerald-500",
   },
 };
@@ -185,7 +48,7 @@ export default function ToolSidebar() {
           All Tools
         </Link>
 
-        {tools.map((section) => {
+        {sections.map((section) => {
           const colors = colorMap[section.color];
           return (
             <div key={section.category}>
@@ -197,21 +60,22 @@ export default function ToolSidebar() {
               <ul className="flex flex-col gap-0.5">
                 {section.items.map((tool) => {
                   const Icon = tool.icon;
-                  const isActive = pathname === tool.href;
+                  const href = toolHref(tool.slug);
+                  const isActive = pathname === href;
 
                   return (
-                    <li key={tool.href}>
+                    <li key={tool.slug}>
                       <Link
-                        href={tool.href}
+                        href={href}
                         className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-all border ${
                           isActive
-                            ? `${colors.activeBg} ${colors.activeText} ${colors.activeBorder} border`
+                            ? `${colors.activeBg} ${colors.text} ${colors.activeBorder} border`
                             : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 border-transparent"
                         }`}
                       >
                         <Icon
                           className={`h-3.5 w-3.5 shrink-0 ${
-                            isActive ? colors.activeText : "text-slate-400"
+                            isActive ? colors.text : "text-slate-400"
                           }`}
                         />
                         <span className="truncate">{tool.short}</span>

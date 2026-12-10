@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import ToolShell from "@/components/layout/ToolShell";
 import CloudRunVsLambdaCalculator from "@/components/tools/CloudRunVsLambdaCalculator";
 import { generateToolMetadata, generateStructuredData } from "@/lib/seo";
@@ -37,6 +38,7 @@ export default function CloudRunVsLambdaPage() {
 
   return (
     <ToolShell
+      slug="cloud-run-vs-lambda-cost"
       title="Cloud Run vs AWS Lambda Pricing Calculator"
       description="Compare serverless compute costs side-by-side. Model request volume, execution latency, memory sizing, and concurrency factors."
       category="Cloud FinOps"
@@ -64,7 +66,7 @@ export default function CloudRunVsLambdaPage() {
               </p>
             </div>
             <span className="mt-2 sm:mt-0 inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 self-start sm:self-auto">
-              ✓ Verified March 2026
+              ✓ Verified Dec 2026
             </span>
           </div>
 
@@ -169,6 +171,17 @@ export default function CloudRunVsLambdaPage() {
             calls, a single 1-vCPU Cloud Run container can multiplex dozens of
             requests simultaneously, dramatically reducing billed instance-seconds.
           </p>
+          <p className="mt-3">
+            Only pricing AWS Lambda on its own? Use our dedicated{" "}
+            <Link
+              href="/tools/aws-lambda-pricing-calculator"
+              className="text-blue-600 hover:underline font-medium"
+            >
+              AWS Lambda Pricing Calculator
+            </Link>{" "}
+            to model x86 vs Arm64 (Graviton), GB-second volume tiers, and ephemeral{" "}
+            <code className="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">/tmp</code> storage.
+          </p>
         </div>
 
         <div>
@@ -192,22 +205,6 @@ export default function CloudRunVsLambdaPage() {
           </div>
         </div>
       </article>
-    
-        {/* Mini‑Landing‑Page Content – Auto‑generated */}
-        <article className="mt-16 pt-12 border-t border-slate-200 text-slate-700 leading-relaxed space-y-8 text-sm">
-          <h2 className="font-bold text-xl mb-4">Cloud Run Vs Lambda Cost – How It Works & Real‑World Usage</h2>
-          <p>This interactive calculator estimates <strong>Cloud Run Vs Lambda Cost</strong> based on the official pricing tables of the major cloud providers and LLM vendors. All rates are pulled from the public pricing pages and are frozen at the time of the last repository sync (March 2026).</p>
-          <h3 className="font-semibold mt-4 mb-2">Methodology</h3>
-          <p>We compute cost by multiplying the user‑provided usage metrics (token count, request count, data transfer, etc.) with the per‑unit price. For providers that offer <em>prompt‑caching</em> or <em>reserved‑capacity</em> discounts we apply the documented discount factor. Edge‑case handling (e.g., minimum billing increments) follows the provider’s pricing rules.</p>
-          <h3 className="font-semibold mt-4 mb-2">Example Scenarios</h3>
-          <ul className="list-disc pl-5 space-y-2">
-            <li>Scenario 1 – <strong>Monthly SaaS API usage</strong>: 10 M input tokens, 2 M output tokens, 5 % cached tokens. The calculator shows the breakdown per provider and the total monthly spend.</li>
-            <li>Scenario 2 – <strong>Batch data processing job</strong>: 500 GB egress from Cloud Run in us‑east‑1 vs. AWS Lambda. The tool highlights the cost‑effective region and any free‑tier allowances.</li>
-            <li>Scenario 3 – <strong>Developer‑level CI cost estimate</strong>: 100 k builds per month, each triggering a 2 s Cloud‑Run instance. This demonstrates the impact of per‑invocation pricing vs. per‑second billing.</li>
-          </ul>
-          <p>All numbers are displayed in USD and can be exported as CSV for further analysis.</p>
-        </article>
-
-</ToolShell>
+    </ToolShell>
   );
 }

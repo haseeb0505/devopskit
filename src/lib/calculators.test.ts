@@ -10,6 +10,8 @@ import {
   calculateCloudSql,
   calculateK8sBinPacking,
   calculateRateLimit,
+  calculateLambda,
+  tieredLambdaDurationCost,
   // @ts-expect-error TypeScript path alias extension compatibility
 } from "./calculators.ts";
 
@@ -124,4 +126,49 @@ test("calculateRateLimit calculates token bucket capacity and refill rate", () =
   });
   assert.equal(result.bucketCapacity, 200);
   assert.equal(result.refillRatePerSec, 100);
+});
+
+test("calculateLambda matches the AWS worked example (x86, no free tier)", () => {
+  // 3M requests x 120ms x 1536MB = 540,000 GB-s
+  const r = calculateLambda({
+    monthlyRequests: 3_000_000,
+    avgDurationMs: 120,
+    memoryMB: 1536,
+    architecture: "x86",
+    ephemeralStorageMB: 512,
+    includeFreeTier: false,
+  });
+  assert.ok(Math.abs(r.totalGbSeconds - 540_000) < 1e-6);
+  assert.ok(Math.abs(r.durationCost - 540_000 * 0.0000166667) < 1e-6);
+  assert.ok(Math.abs(r.requestCost - 0.6) < 1e-9);
+  assert.equal(r.ephemeralStorageCost, 0);
+});
+
+test("calculateLambda free tier zeroes small workloads and Arm is cheaper", () => {
+  const small = calculateLambda({
+    monthlyRequests: 500_000,
+    avgDurationMs: 100,
+    memoryMB: 512,
+    architecture: "x86",
+    ephemeralStorageMB: 512,
+    includeFreeTier: true,
+  });
+  assert.equal(small.monthlyTotal, 0);
+
+  const big = calculateLambda({
+    monthlyRequests: 50_000_000,
+    avgDurationMs: 300,
+    memoryMB: 1024,
+    architecture: "arm",
+    ephemeralStorageMB: 2048,
+    includeFreeTier: true,
+  });
+  assert.ok(big.monthlyTotal < big.otherArchitectureMonthly);
+  assert.ok(big.ephemeralStorageCost > 0);
+});
+
+test("tieredLambdaDurationCost applies volume discounts", () => {
+  const sevenBillion = tieredLambdaDurationCost(7_000_000_000, "x86");
+  const expected = 6_000_000_000 * 0.0000166667 + 1_000_000_000 * 0.000015;
+  assert.ok(Math.abs(sevenBillion - expected) < 1e-3);
 });

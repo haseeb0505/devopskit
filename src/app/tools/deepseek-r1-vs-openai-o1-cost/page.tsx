@@ -32,6 +32,7 @@ export default function DeepSeekVsOpenAiPage() {
 
   return (
     <ToolShell
+      slug="deepseek-r1-vs-openai-o1-cost"
       title="DeepSeek R1 vs OpenAI o1 Reasoning Cost Calculator"
       description="Compare reasoning token expenses side-by-side between DeepSeek R1 and OpenAI o1. Model visible outputs, internal thinking tokens, and identify the exact enterprise cost savings."
       category="AI & LLM"

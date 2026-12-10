@@ -1,187 +1,11 @@
 import Link from "next/link";
-import {
-  Cpu,
-  Cloud,
-  Terminal,
-  Zap,
-  ShieldCheck,
-  ArrowRight,
-  TrendingDown,
-  Layers,
-  Database,
-  Lock,
-  Clock,
-  Sparkles,
-  Server,
-  Network,
-  Brain,
-  ArrowRightLeft,
-  Box,
-  Globe,
-} from "lucide-react";
+import { Cpu, Cloud, Terminal, Zap, ShieldCheck, ArrowRight } from "lucide-react";
+import { tools, toolsByCategory } from "@/config/tools";
 
 export default function HomePage() {
-  const aiTools = [
-    {
-      title: "vLLM & Self-Hosted GPU Profiler",
-      slug: "vllm-gpu-hardware-profiler",
-      description:
-        "Calculate VRAM requirements, GQA KV cache sizing, tokens/sec throughput, and cloud GPU breakeven for vLLM & Ollama.",
-      icon: Brain,
-      badge: "Flagship Profiler",
-      highlight: "VRAM, KV cache & GPU breakeven",
-    },
-    {
-      title: "GPT-4o vs Claude 3.7 Sonnet Cost",
-      slug: "gpt-4o-vs-claude-3-7-sonnet-cost",
-      description:
-        "Side-by-side cost comparison factoring in prompt caching discounts, output token pricing, and cost crossover points.",
-      icon: ArrowRightLeft,
-      badge: "Head-to-Head Comparison",
-      highlight: "Prompt cache crossover analysis",
-    },
-    {
-      title: "DeepSeek R1 vs OpenAI o1 Cost",
-      slug: "deepseek-r1-vs-openai-o1-cost",
-      description:
-        "Compare reasoning model costs factoring in internal thinking/reasoning tokens, input context, and API rate cards.",
-      icon: Cpu,
-      badge: "Reasoning Token Modeler",
-      highlight: "Thinking token cost comparison",
-    },
-    {
-      title: "LLM API Cost Calculator",
-      slug: "llm-api-cost-calculator",
-      description:
-        "Compare daily, monthly, and annual token costs across OpenAI (GPT-4o, o3-mini), Gemini 2.5 Flash, and Claude 3.7.",
-      icon: Cpu,
-      badge: "Real-Time Multi-Model",
-      highlight: "Save up to 80% on token selection",
-    },
-    {
-      title: "Prompt Caching Calculator",
-      slug: "prompt-caching-calculator",
-      description:
-        "Model cache hit rates, system prompt reuse, and calculate exact break-even ROI on provider prompt caching.",
-      icon: TrendingDown,
-      badge: "Cache ROI Engine",
-      highlight: "Up to 90% input discount modeling",
-    },
-    {
-      title: "RAG Embedding Cost Calculator",
-      slug: "rag-embedding-cost-calculator",
-      description:
-        "Calculate token consumption, chunking overhead, and vector memory footprint (HNSW / Float32) for RAG pipelines.",
-      icon: Layers,
-      badge: "Chunk & Memory Estimator",
-      highlight: "Dimension & storage planner",
-    },
-    {
-      title: "AI Agent Cost Estimator",
-      slug: "ai-agent-cost-estimator",
-      description:
-        "Simulate multi-turn autonomous agent loops, context window compounding, and worst-case runaway costs.",
-      icon: Sparkles,
-      badge: "Multi-Turn Loop Simulator",
-      highlight: "Context compounding model",
-    },
-  ];
-
-  const cloudTools = [
-    {
-      title: "AWS NAT Gateway & Egress Auditor",
-      slug: "aws-nat-gateway-cost-auditor",
-      description:
-        "Audit S3 backup leaks, cross-AZ hairpinning, data processing fees, and fck-nat EC2 replacement savings with 1-click Terraform.",
-      icon: Network,
-      badge: "Flagship FinOps",
-      highlight: "Uncover S3 traps & fck-nat ROI",
-    },
-    {
-      title: "K8s Karpenter vs Cluster Autoscaler",
-      slug: "k8s-karpenter-bin-packing-simulator",
-      description:
-        "Interactive 2D bin-packing simulator calculating DaemonSet tax, right-sizing savings, and multi-architecture spot optimization.",
-      icon: Box,
-      badge: "Flagship Simulator",
-      highlight: "2D bin-packing & right-sizing",
-    },
-    {
-      title: "Cloud Run vs AWS Lambda",
-      slug: "cloud-run-vs-lambda-cost",
-      description:
-        "Side-by-side serverless compute cost comparison factoring in concurrency, vCPU seconds, and official free tiers.",
-      icon: Server,
-      badge: "Free-Tier Factored",
-      highlight: "Concurrency impact analysis",
-    },
-    {
-      title: "Cloud Egress Cost Calculator",
-      slug: "cloud-egress-cost-calculator",
-      description:
-        "Model standard internet egress across AWS, GCP, and Azure vs. Cloudflare CDN and zero-egress R2 storage.",
-      icon: Globe,
-      badge: "CDN Arbitrage",
-      highlight: "Bandwidth Alliance savings",
-    },
-    {
-      title: "Managed Postgres Storage Calculator",
-      slug: "cloud-sql-storage-calculator",
-      description:
-        "Forecast 12-month disk growth, WAL backup retention footprints, and HA multi-zone replication storage bills.",
-      icon: Database,
-      badge: "12-Month Projection",
-      highlight: "Backup retention math",
-    },
-    {
-      title: "Kubernetes Node Bin-Packing",
-      slug: "k8s-node-bin-packing",
-      description:
-        "Optimize cluster nodes by packing pod requests, accounting for DaemonSet/kube-system overhead and wasted capacity.",
-      icon: Cloud,
-      badge: "Cluster Efficiency",
-      highlight: "Eliminate idle node waste",
-    },
-  ];
-
-  const devTools = [
-    {
-      title: "Cron Expression Tester",
-      slug: "cron-expression-tester",
-      description:
-        "Evaluate 5-field and 6-field cron expressions instantly with human-readable breakdowns and next 10 runs.",
-      icon: Clock,
-      badge: "Zero-Latency Evaluator",
-      highlight: "Timezone-aware scheduling",
-    },
-    {
-      title: "JWT Token Decoder & Inspector",
-      slug: "jwt-decoder-inspector",
-      description:
-        "Parse JWT headers, claims, expiration countdown, and byte size 100% locally in the browser with zero leak risk.",
-      icon: Lock,
-      badge: "100% Client-Side Safe",
-      highlight: "No server transmission",
-    },
-    {
-      title: "JSON Payload Size Calculator",
-      slug: "json-payload-size-calculator",
-      description:
-        "Measure raw bytes, minified footprint, estimated Gzip compression, and approximate LLM token count for any JSON.",
-      icon: Terminal,
-      badge: "Compression & Tokens",
-      highlight: "Payload budget optimization",
-    },
-    {
-      title: "API Rate Limit & Burst Calculator",
-      slug: "api-rate-limit-calculator",
-      description:
-        "Calculate token bucket capacities, refill rates, and retry backoff headroom from target RPS and P95 latencies.",
-      icon: Zap,
-      badge: "Token-Bucket Sizer",
-      highlight: "Concurrency & burst planning",
-    },
-  ];
+  const aiTools = toolsByCategory("ai");
+  const cloudTools = toolsByCategory("cloud");
+  const devTools = toolsByCategory("dev");
 
   return (
     <div className="bg-slate-50 min-h-screen">
@@ -190,7 +14,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-mono font-medium mb-6 shadow-2xs">
             <Zap className="h-3.5 w-3.5 text-blue-600" />
-            <span>17 High-Utility Cloud FinOps & AI Calculators</span>
+            <span>{tools.length} High-Utility Cloud FinOps & AI Calculators</span>
           </div>
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight max-w-4xl mx-auto leading-tight sm:leading-tight">
@@ -203,13 +27,13 @@ export default function HomePage() {
           <p className="mt-6 text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
             Free, fast, 100% client-side developer calculators. Model token
             economics, serverless concurrency, egress bandwidth, and cluster
-            efficiency with zero logins and zero server tracking.
+            efficiency with zero logins, no cookies, and no personal data collection.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4 text-xs font-mono text-slate-600">
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200">
               <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              <span>Zero Server Telemetry</span>
+              <span>No Cookies • No Personal Data</span>
             </div>
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200">
               <Cpu className="h-4 w-4 text-blue-600" />

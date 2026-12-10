@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import ToolShell from "@/components/layout/ToolShell";
 import KarpenterVsClusterAutoscaler from "@/components/tools/KarpenterVsClusterAutoscaler";
 import { generateToolMetadata, generateStructuredData } from "@/lib/seo";
 
 export const metadata: Metadata = generateToolMetadata(
-  "Karpenter vs Cluster Autoscaler K8s Simulator",
-  "Simulate real-world Kubernetes 2D bin packing, DaemonSet overhead, CPU/RAM fragmentation, and calculate cost savings between Karpenter and Cluster Autoscaler.",
+  "Karpenter vs Cluster Autoscaler Cost Simulator (AWS EKS)",
+  "Compare AWS Karpenter dynamic node provisioning against Kubernetes Cluster Autoscaler static node groups. Model DaemonSet tax, Spot savings, and monthly EC2 cost reduction.",
   "k8s-karpenter-bin-packing-simulator"
 );
 
@@ -29,16 +30,17 @@ const faqs = [
 
 export default function KarpenterSimulatorPage() {
   const structuredData = generateStructuredData(
-    "Kubernetes Karpenter vs Cluster Autoscaler Bin-Packing Simulator",
-    "Simulate K8s cluster bin packing, DaemonSet tax, and Karpenter rightsizing cost savings.",
+    "Karpenter vs Cluster Autoscaler Cost Simulator",
+    "Compare AWS Karpenter dynamic node provisioning against Cluster Autoscaler static node groups, factoring in DaemonSet tax and Spot consolidation savings.",
     "k8s-karpenter-bin-packing-simulator",
     faqs
   );
 
   return (
     <ToolShell
-      title="Kubernetes Karpenter vs Cluster Autoscaler Simulator"
-      description="Simulate real-world pod scheduling, DaemonSet resource reservations, memory fragmentation, and calculate exact dollar savings of Karpenter dynamic packing vs static node groups."
+      slug="k8s-karpenter-bin-packing-simulator"
+      title="Karpenter vs Cluster Autoscaler Cost Simulator"
+      description="Compare dynamic Karpenter node provisioning against static Cluster Autoscaler node groups. Quantify DaemonSet tax, mixed-workload fragmentation, and Spot consolidation savings."
       category="Cloud FinOps"
       categoryHref="/#cloud-finops"
       badge="K8s FinOps Engine"
@@ -70,12 +72,43 @@ export default function KarpenterSimulatorPage() {
               </p>
             </div>
             <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl">
-              <h3 className="font-bold text-slate-900 text-sm mb-1">2. Multi-Dimensional Bin Packing Slack</h3>
+              <h3 className="font-bold text-slate-900 text-sm mb-1">2. Multi-Dimensional Node Fragmentation</h3>
               <p className="text-xs text-slate-600">
                 Pods request both CPU and Memory simultaneously. A node that is 95% full on memory may only be 40% full on CPU.
                 Because the node cannot accept new pods needing RAM, the remaining 60% CPU capacity sits idle and unbilled.
               </p>
             </div>
+          </div>
+          <p className="mt-4 text-xs text-slate-600">
+            Sizing a fixed node pool or checking how many pods fit per node? Use our standalone{" "}
+            <Link
+              href="/tools/k8s-node-bin-packing"
+              className="text-blue-600 hover:underline font-medium"
+            >
+              Kubernetes Bin Packing Calculator
+            </Link>
+            .
+          </p>
+        </div>
+
+        <div>
+          <h3 className="text-xl font-bold text-slate-900 mb-3">
+            Frequently Asked Questions
+          </h3>
+          <div className="space-y-4">
+            {faqs.map((faq, i) => (
+              <div
+                key={i}
+                className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs"
+              >
+                <h4 className="font-semibold text-slate-900 text-sm mb-1.5">
+                  {faq.question}
+                </h4>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  {faq.answer}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </article>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, Zap } from "lucide-react";
 import ToolSidebar from "./ToolSidebar";
+import RelatedTools from "./RelatedTools";
 
 interface BreadcrumbItem {
   name: string;
@@ -8,6 +9,8 @@ interface BreadcrumbItem {
 }
 
 interface ToolShellProps {
+  /** Tool slug from src/config/tools.ts; enables the Related tools block */
+  slug?: string;
   title: string;
   description: string;
   category: "AI & LLM" | "Cloud FinOps" | "Developer Utilities";
@@ -18,6 +21,7 @@ interface ToolShellProps {
 }
 
 export default function ToolShell({
+  slug,
   title,
   description,
   category,
@@ -74,6 +78,8 @@ export default function ToolShell({
 
             {/* Main Content Area */}
             {children}
+
+            {slug && <RelatedTools slug={slug} />}
           </div>
         </div>
       </div>

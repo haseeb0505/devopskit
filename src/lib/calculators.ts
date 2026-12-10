@@ -327,6 +327,94 @@ export function calculateServerless(inputs: ServerlessInputs): ServerlessResult 
   };
 }
 
+// AWS Lambda standalone pricing
+export type LambdaArchitecture = "x86" | "arm";
+
+export interface LambdaInputs {
+  monthlyRequests: number;
+  avgDurationMs: number;
+  memoryMB: number;
+  architecture: LambdaArchitecture;
+  ephemeralStorageMB: number;
+  includeFreeTier: boolean;
+}
+
+export interface LambdaResult {
+  totalGbSeconds: number;
+  billableGbSeconds: number;
+  requestCost: number;
+  durationCost: number;
+  ephemeralStorageCost: number;
+  monthlyTotal: number;
+  costPerMillionRequests: number;
+  /** Same workload priced on the other architecture */
+  otherArchitectureMonthly: number;
+}
+
+/** Applies AWS's volume-discount tiers to a GB-second quantity. */
+export function tieredLambdaDurationCost(
+  gbSeconds: number,
+  architecture: LambdaArchitecture
+): number {
+  const tiers = pricingData.cloud.awsLambda.durationTiers[architecture];
+  let remaining = Math.max(0, gbSeconds);
+  let floor = 0;
+  let cost = 0;
+  for (const tier of tiers) {
+    if (remaining <= 0) break;
+    const span = tier.upToGbSeconds === null ? remaining : tier.upToGbSeconds - floor;
+    const used = Math.min(remaining, span);
+    cost += used * tier.rate;
+    remaining -= used;
+    floor = tier.upToGbSeconds ?? floor;
+  }
+  return cost;
+}
+
+function lambdaMonthlyCost(inputs: LambdaInputs) {
+  const lambda = pricingData.cloud.awsLambda;
+  const requests = Math.max(0, inputs.monthlyRequests);
+  const durationSec = Math.max(0, inputs.avgDurationMs) / 1000;
+  const memoryGB = Math.min(10240, Math.max(128, inputs.memoryMB)) / 1024;
+
+  const totalGbSeconds = requests * durationSec * memoryGB;
+  const freeGbSec = inputs.includeFreeTier ? lambda.freeTier.gbSeconds : 0;
+  const freeReqs = inputs.includeFreeTier ? lambda.freeTier.requests : 0;
+
+  const billableGbSeconds = Math.max(0, totalGbSeconds - freeGbSec);
+  const durationCost = tieredLambdaDurationCost(billableGbSeconds, inputs.architecture);
+  const requestCost = (Math.max(0, requests - freeReqs) / 1_000_000) * lambda.requestPerMillion;
+
+  const extraStorageGB =
+    Math.max(0, Math.min(10240, inputs.ephemeralStorageMB) - lambda.ephemeralStorage.includedMB) / 1024;
+  const ephemeralStorageCost =
+    requests * durationSec * extraStorageGB * lambda.ephemeralStorage.perGbSecond;
+
+  return {
+    totalGbSeconds,
+    billableGbSeconds,
+    durationCost,
+    requestCost,
+    ephemeralStorageCost,
+    monthlyTotal: durationCost + requestCost + ephemeralStorageCost,
+  };
+}
+
+export function calculateLambda(inputs: LambdaInputs): LambdaResult {
+  const main = lambdaMonthlyCost(inputs);
+  const other = lambdaMonthlyCost({
+    ...inputs,
+    architecture: inputs.architecture === "x86" ? "arm" : "x86",
+  });
+  const requests = Math.max(0, inputs.monthlyRequests);
+
+  return {
+    ...main,
+    costPerMillionRequests: requests > 0 ? (main.monthlyTotal / requests) * 1_000_000 : 0,
+    otherArchitectureMonthly: other.monthlyTotal,
+  };
+}
+
 // Cloud Egress Cost
 export interface EgressInputs {
   monthlyTransferGB: number;

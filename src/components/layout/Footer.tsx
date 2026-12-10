@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { Shield } from "lucide-react";
+import { toolHref, tools } from "@/config/tools";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -20,8 +21,8 @@ export default function Footer() {
             </div>
             <p className="text-xs text-slate-500 leading-relaxed">
               Transparent, client-side Cloud FinOps and AI token economics
-              calculators. Calculate architecture costs instantly without
-              telemetry or tracking.
+              calculators. Calculate architecture costs instantly with no
+              cookies and no personal data collection.
             </p>
           </div>
 
@@ -30,38 +31,15 @@ export default function Footer() {
               AI & LLM Tools
             </h4>
             <ul className="space-y-2 text-xs">
-              <li>
-                <Link
-                  href="/tools/llm-api-cost-calculator"
-                  className="hover:text-blue-600 transition-colors"
-                >
-                  LLM API Cost Calculator
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/tools/prompt-caching-calculator"
-                  className="hover:text-blue-600 transition-colors"
-                >
-                  Prompt Caching Calculator
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/tools/rag-embedding-cost-calculator"
-                  className="hover:text-blue-600 transition-colors"
-                >
-                  RAG Embedding Cost
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/tools/ai-agent-cost-estimator"
-                  className="hover:text-blue-600 transition-colors"
-                >
-                  AI Agent Loop Estimator
-                </Link>
-              </li>
+              {tools
+                .filter((t) => t.category === "ai" && t.footer)
+                .map((t) => (
+                  <li key={t.slug}>
+                    <Link href={toolHref(t.slug)} className="hover:text-blue-600 transition-colors">
+                      {t.title}
+                    </Link>
+                  </li>
+                ))}
             </ul>
           </div>
 
@@ -70,38 +48,15 @@ export default function Footer() {
               Cloud & FinOps
             </h4>
             <ul className="space-y-2 text-xs">
-              <li>
-                <Link
-                  href="/tools/cloud-run-vs-lambda-cost"
-                  className="hover:text-blue-600 transition-colors"
-                >
-                  Cloud Run vs AWS Lambda
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/tools/cloud-egress-cost-calculator"
-                  className="hover:text-blue-600 transition-colors"
-                >
-                  Cloud Egress & CDN Savings
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/tools/cloud-sql-storage-calculator"
-                  className="hover:text-blue-600 transition-colors"
-                >
-                  Managed Postgres Storage
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/tools/k8s-node-bin-packing"
-                  className="hover:text-blue-600 transition-colors"
-                >
-                  K8s Node Bin-Packing
-                </Link>
-              </li>
+              {tools
+                .filter((t) => t.category === "cloud" && t.footer)
+                .map((t) => (
+                  <li key={t.slug}>
+                    <Link href={toolHref(t.slug)} className="hover:text-blue-600 transition-colors">
+                      {t.title}
+                    </Link>
+                  </li>
+                ))}
             </ul>
           </div>
 
@@ -149,7 +104,7 @@ export default function Footer() {
         <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-2 text-slate-500">
             <Shield className="h-3.5 w-3.5 text-emerald-600" />
-            <span>Zero server storage. Zero data collection. Pure client-side calculations.</span>
+            <span>Zero server storage. No cookies, no personal data. Pure client-side calculations.</span>
           </div>
           <p className="text-slate-500">
             © {currentYear} {siteConfig.shortName}. All calculations are estimates based on public provider rate cards.

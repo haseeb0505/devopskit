@@ -37,6 +37,7 @@ export default function NatGatewayPage() {
 
   return (
     <ToolShell
+      slug="aws-nat-gateway-cost-auditor"
       title="AWS NAT Gateway & Egress Trap Auditor"
       description="Audit hidden data processing charges, S3 backup routing leaks, cross-AZ inter-subnet penalties, and evaluate fck-nat vs AWS Managed NAT Gateway with instant Terraform fixes."
       category="Cloud FinOps"

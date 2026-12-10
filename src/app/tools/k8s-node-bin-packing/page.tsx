@@ -1,44 +1,56 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import ToolShell from "@/components/layout/ToolShell";
 import K8sBinPackingCalculator from "@/components/tools/K8sBinPackingCalculator";
 import { generateToolMetadata, generateStructuredData } from "@/lib/seo";
 
 export const metadata: Metadata = generateToolMetadata(
-  "Kubernetes Node Bin-Packing Capacity Calculator",
-  "Optimize cluster nodes by packing pod requests, accounting for DaemonSet/kube-system overhead and wasted capacity. Free FinOps tool.",
+  "Kubernetes Bin Packing Calculator — Pods per Node & Cluster Sizing",
+  "Calculate Kubernetes bin packing efficiency, pods per node, allocatable CPU/RAM after kube-reserved and DaemonSet overhead, and wasted cluster capacity.",
   "k8s-node-bin-packing"
 );
 
 const faqs = [
   {
-    question: "What is Kubernetes bin-packing?",
+    question: "What is Kubernetes bin packing?",
     answer:
-      "Bin-packing in Kubernetes is the algorithmic process of fitting pods with defined CPU and memory requests into worker nodes to maximize utilization and minimize idle cloud compute expenses.",
+      "Kubernetes bin packing is the process of fitting pods with CPU and memory requests onto worker nodes to minimize idle capacity and cloud spend. Because every pod consumes two dimensions (CPU and RAM), a node fills up as soon as either dimension runs out.",
+  },
+  {
+    question: "How do you calculate pods per node in Kubernetes?",
+    answer:
+      "First subtract system reservations (kubelet, OS, eviction threshold) and DaemonSets from raw node capacity to get allocatable CPU and memory. Then compute floor(allocatableCPU / podCPU) and floor(allocatableRAM / podRAM); the smaller number is your maximum pods per node (also capped by your CNI's max-pods-per-node limit, such as AWS VPC CNI ENI limits).",
   },
   {
     question: "Why can't 100% of a node's resources be used by application pods?",
     answer:
-      "Worker nodes require CPU and RAM reservations for the Linux kernel, kubelet, container runtime, and cluster DaemonSets (such as CNI networking, logging agents, and security sidecars), typically requiring 10% to 15% overhead.",
+      "Worker nodes reserve CPU and memory for the Linux kernel, kubelet, container runtime, eviction thresholds, and cluster DaemonSets (CNI networking, log shippers, metrics agents). Together these typically consume 10% to 18% of a node before any workload pods schedule.",
   },
   {
-    question: "Should you use fewer large nodes or more small nodes?",
+    question: "Should you use fewer large nodes or more small nodes for bin packing?",
     answer:
-      "Fewer large nodes reduce cluster-wide overhead percentages and facilitate bin-packing large pods, but increase the blast radius if a node crashes. A balanced instance size (4 to 8 vCPU) is optimal for general workloads.",
+      "Larger nodes (8 to 16 vCPU) pack better and amortize fixed DaemonSet overhead across more pods, reducing waste. Very small nodes (2 vCPU) lose up to 25% of capacity to overhead, while huge nodes (64+ vCPU) increase blast radius during drains or failures. Most production clusters land on 4 to 16 vCPU nodes.",
+  },
+  {
+    question: "How do I enable bin packing in the Kubernetes scheduler?",
+    answer:
+      "By default kube-scheduler spreads pods using LeastAllocated. To prefer bin packing instead, configure a KubeSchedulerConfiguration profile with the NodeResourcesFit plugin's scoringStrategy set to MostAllocated. For autoscaling, Karpenter consolidates underutilized nodes automatically.",
   },
 ];
 
 export default function K8sBinPackingPage() {
   const structuredData = generateStructuredData(
-    "Kubernetes Node Bin-Packing Calculator",
-    "Calculate optimal Kubernetes worker node sizing and cluster bin-packing efficiency.",
+    "Kubernetes Bin Packing Calculator",
+    "Calculate Kubernetes node bin packing, pods per node, allocatable capacity, and idle CPU/memory waste.",
     "k8s-node-bin-packing",
     faqs
   );
 
   return (
     <ToolShell
-      title="Kubernetes Node Bin-Packing Calculator"
-      description="Calculate optimal node capacity, pack pod resource requests efficiently, and eliminate wasted CPU and memory across cloud clusters."
+      slug="k8s-node-bin-packing"
+      title="Kubernetes Bin Packing Calculator"
+      description="Calculate how many pods fit per node, how many worker nodes you need, and how much CPU or RAM is stranded after kube-reserved and DaemonSet overhead."
       category="Cloud FinOps"
       categoryHref="/#cloud-finops"
       badge="Cluster Efficiency"
@@ -64,7 +76,7 @@ export default function K8sBinPackingPage() {
               </p>
             </div>
             <span className="mt-2 sm:mt-0 inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 self-start sm:self-auto">
-              ✓ Verified March 2026
+              ✓ Verified Dec 2026
             </span>
           </div>
 
@@ -122,16 +134,62 @@ export default function K8sBinPackingPage() {
           </div>
         </div>
 
-        <div>
-          <h2 className="text-2xl font-bold text-slate-900 mb-3">
-            The Multi-Dimensional Bin Packing Challenge
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold text-slate-900">
+            How Kubernetes Bin Packing Works (2D Resource Math)
           </h2>
           <p>
-            In Kubernetes cluster management, resource allocation is a classical
-            two-dimensional bin packing problem. Every pod specifies both CPU and
-            memory requests. A node is considered &quot;full&quot; whenever either its CPU
-            or memory allocatable capacity is exhausted, even if the other
-            resource remains 50% unoccupied.
+            In Kubernetes cluster management, scheduling pods onto worker nodes is a
+            two-dimensional bin packing problem. Every pod declares both CPU and
+            memory requests, and a node stops accepting pods the moment{" "}
+            <em>either</em> allocatable CPU or allocatable memory is exhausted —
+            even if the other dimension is still half empty.
+          </p>
+          <div className="bg-slate-900 text-slate-100 rounded-xl p-4 font-mono text-xs overflow-x-auto space-y-1">
+            <div>Allocatable = Raw Node Capacity − (kube-reserved + system-reserved + eviction + DaemonSets)</div>
+            <div className="text-emerald-400">
+              Pods per Node = min( floor(Allocatable_CPU / Pod_CPU), floor(Allocatable_RAM / Pod_RAM) )
+            </div>
+            <div>Nodes Required = ceil( Total_Replicas / Pods_per_Node )</div>
+          </div>
+
+          <h3 className="text-lg font-bold text-slate-900 pt-2">
+            Match Your Pod Ratio to Your Instance Family
+          </h3>
+          <p>
+            The fastest way to cut stranded capacity is matching your pod CPU-to-RAM
+            request ratio to the cloud instance family:
+          </p>
+          <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
+            <li>
+              <strong>1:2 CPU-to-RAM (Compute-optimized):</strong> AWS{" "}
+              <code className="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">c6i / c7g</code>, GCP{" "}
+              <code className="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">c2 / c3</code> — ideal for Go/Rust
+              APIs, gRPC proxies, and CPU-heavy workers.
+            </li>
+            <li>
+              <strong>1:4 CPU-to-RAM (General purpose):</strong> AWS{" "}
+              <code className="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">m6i / m7g</code>, GCP{" "}
+              <code className="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">n2 / e2-standard</code> — best for
+              Node.js, Python, and balanced web services.
+            </li>
+            <li>
+              <strong>1:8 CPU-to-RAM (Memory-optimized):</strong> AWS{" "}
+              <code className="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">r6i / r7g</code>, GCP{" "}
+              <code className="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">n2-highmem</code> — best for JVM
+              services, in-memory caches, and data pipelines.
+            </li>
+          </ul>
+          <p>
+            Running mixed pod shapes across a dynamic EKS cluster? Compare static node
+            groups against dynamic right-sizing in our{" "}
+            <Link
+              href="/tools/k8s-karpenter-bin-packing-simulator"
+              className="text-blue-600 hover:underline font-medium"
+            >
+              Karpenter vs Cluster Autoscaler Simulator
+            </Link>
+            .
           </p>
         </div>
 
@@ -156,22 +214,6 @@ export default function K8sBinPackingPage() {
           </div>
         </div>
       </article>
-    
-        {/* Mini‑Landing‑Page Content – Auto‑generated */}
-        <article className="mt-16 pt-12 border-t border-slate-200 text-slate-700 leading-relaxed space-y-8 text-sm">
-          <h2 className="font-bold text-xl mb-4">K8s Node Bin Packing – How It Works & Real‑World Usage</h2>
-          <p>This interactive calculator estimates <strong>K8s Node Bin Packing</strong> based on the official pricing tables of the major cloud providers and LLM vendors. All rates are pulled from the public pricing pages and are frozen at the time of the last repository sync (March 2026).</p>
-          <h3 className="font-semibold mt-4 mb-2">Methodology</h3>
-          <p>We compute cost by multiplying the user‑provided usage metrics (token count, request count, data transfer, etc.) with the per‑unit price. For providers that offer <em>prompt‑caching</em> or <em>reserved‑capacity</em> discounts we apply the documented discount factor. Edge‑case handling (e.g., minimum billing increments) follows the provider’s pricing rules.</p>
-          <h3 className="font-semibold mt-4 mb-2">Example Scenarios</h3>
-          <ul className="list-disc pl-5 space-y-2">
-            <li>Scenario 1 – <strong>Monthly SaaS API usage</strong>: 10 M input tokens, 2 M output tokens, 5 % cached tokens. The calculator shows the breakdown per provider and the total monthly spend.</li>
-            <li>Scenario 2 – <strong>Batch data processing job</strong>: 500 GB egress from Cloud Run in us‑east‑1 vs. AWS Lambda. The tool highlights the cost‑effective region and any free‑tier allowances.</li>
-            <li>Scenario 3 – <strong>Developer‑level CI cost estimate</strong>: 100 k builds per month, each triggering a 2 s Cloud‑Run instance. This demonstrates the impact of per‑invocation pricing vs. per‑second billing.</li>
-          </ul>
-          <p>All numbers are displayed in USD and can be exported as CSV for further analysis.</p>
-        </article>
-
-</ToolShell>
+    </ToolShell>
   );
 }

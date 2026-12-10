@@ -1,47 +1,59 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import ToolShell from "@/components/layout/ToolShell";
 import CloudEgressCalculator from "@/components/tools/CloudEgressCalculator";
 import { generateToolMetadata, generateStructuredData } from "@/lib/seo";
 
 export const metadata: Metadata = generateToolMetadata(
-  "Cloud Egress Cost Calculator — AWS, GCP & Azure",
-  "Model standard internet egress across AWS, GCP, and Azure vs. Cloudflare CDN and zero-egress R2 storage. Free FinOps tool.",
+  "Cloud Egress Cost Calculator: AWS vs GCP vs Azure (2026 Per-GB Rates)",
+  "Compare cloud egress cost per GB across AWS, Google Cloud (GCP), and Microsoft Azure vs. CloudFront, Cloudflare CDN, and zero-egress R2 storage.",
   "cloud-egress-cost-calculator"
 );
 
 const faqs = [
   {
+    question: "How much does cloud egress cost per GB on AWS, GCP, and Azure?",
+    answer:
+      "For the first 10 TB/month to the public internet (North America/Europe), AWS charges $0.09/GB, Microsoft Azure charges $0.087/GB, and Google Cloud Premium Tier charges $0.12/GB ($0.085/GB on Standard Tier). All three include 100 GB/month free.",
+  },
+  {
     question: "What is cloud egress bandwidth?",
     answer:
-      "Cloud egress refers to data transferred out of a cloud provider's network (e.g. AWS S3 or EC2 to the public internet). Hyperscalers typically charge $0.08 to $0.12 per GB for internet egress.",
+      "Cloud egress refers to data transferred out of a cloud provider's network (such as AWS S3, EC2, or GCS to the public internet or another region). Ingress (data uploaded into the cloud) is almost always free, while egress is billed per gigabyte.",
   },
   {
     question: "How does a CDN reduce cloud egress costs?",
     answer:
-      "A Content Delivery Network caches static assets at edge servers globally. When a user requests an asset, it is served from the CDN cache (at lower rates or via Bandwidth Alliance discounts) rather than pulling data from the expensive cloud origin.",
+      "A Content Delivery Network caches static and cacheable API assets at edge locations. Serving 85–95% of traffic from CDN cache avoids pulling data repeatedly from your cloud origin, cutting both origin egress and latency. AWS also waives S3-to-CloudFront origin transfer fees.",
   },
   {
     question: "What is Cloudflare R2 zero-egress storage?",
     answer:
-      "Cloudflare R2 is an S3-compatible object storage service that charges zero egress fees regardless of how many gigabytes are downloaded, eliminating data transfer penalties entirely.",
+      "Cloudflare R2 is an S3-compatible object storage service that charges $0.00/GB for internet egress regardless of download volume, eliminating bandwidth penalties for media, datasets, and public downloads.",
+  },
+  {
+    question: "Are cross-AZ and NAT Gateway transfers also billed as egress?",
+    answer:
+      "Yes. On AWS, cross-AZ traffic costs $0.01/GB each direction ($0.02/GB round-trip) and NAT Gateway data processing adds $0.045/GB on top of internet egress. Use our AWS NAT Gateway Cost Auditor to estimate those hidden charges.",
   },
 ];
 
 export default function CloudEgressPage() {
   const structuredData = generateStructuredData(
-    "Cloud Egress Cost Calculator",
-    "Model cloud bandwidth egress bills and evaluate CDN cache-hit cost reductions.",
+    "Cloud Egress Cost Calculator: AWS vs GCP vs Azure",
+    "Compare cloud egress cost per GB across AWS, GCP, and Azure, and calculate CDN cache-hit and Cloudflare R2 savings.",
     "cloud-egress-cost-calculator",
     faqs
   );
 
   return (
     <ToolShell
-      title="Cloud Egress & Bandwidth Cost Calculator"
-      description="Calculate data transfer bills across AWS, Google Cloud, and Microsoft Azure. Model CDN cache hit rates and zero-egress object storage alternatives."
+      slug="cloud-egress-cost-calculator"
+      title="Cloud Egress Cost Calculator: AWS vs GCP vs Azure"
+      description="Compare internet egress cost per GB across AWS, Google Cloud, and Microsoft Azure. Model CDN cache hit rates and zero-egress object storage savings."
       category="Cloud FinOps"
       categoryHref="/#cloud-finops"
-      badge="CDN Arbitrage"
+      badge="Per-GB Rate Card"
     >
       <script
         type="application/ld+json"
@@ -64,7 +76,7 @@ export default function CloudEgressPage() {
               </p>
             </div>
             <span className="mt-2 sm:mt-0 inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 self-start sm:self-auto">
-              ✓ Verified March 2026
+              ✓ Verified Dec 2026
             </span>
           </div>
 
@@ -153,17 +165,64 @@ export default function CloudEgressPage() {
             </table>
           </div>
         </div>
-        <div>
-          <h2 className="text-2xl font-bold text-slate-900 mb-3">
-            Demystifying Cloud Egress Fees
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold text-slate-900">
+            AWS vs GCP vs Azure Egress Cost Comparison (1 TB to 100 TB)
           </h2>
           <p>
             In cloud computing economics, bandwidth entering a cloud provider
             (ingress) is almost universally free, while data leaving the cloud
-            (egress) is heavily monetized. Hyperscalers charge anywhere from
-            $0.08 to $0.12 per gigabyte for standard internet data transfer,
-            creating severe financial friction for media delivery, API responses,
-            and database replication.
+            (egress) is heavily monetized. Hyperscalers charge{" "}
+            <strong>$0.085 to $0.12 per GB</strong> for standard internet data
+            transfer — turning 10 TB/month of video, model weights, or API
+            payloads into a $900–$1,200/month line item.
+          </p>
+          <div className="overflow-x-auto bg-white border border-slate-200 rounded-xl p-4">
+            <table className="w-full text-left text-xs border-collapse font-mono">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500 font-sans">
+                  <th className="py-2 pr-3 font-semibold">Monthly Egress</th>
+                  <th className="py-2 px-3 font-semibold">AWS ($0.09/GB)</th>
+                  <th className="py-2 px-3 font-semibold">GCP Premium ($0.12/GB)</th>
+                  <th className="py-2 px-3 font-semibold">Azure ($0.087/GB)</th>
+                  <th className="py-2 pl-3 font-semibold">Cloudflare R2</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td className="py-2 pr-3 font-sans font-medium text-slate-900">1 TB (1,000 GB)</td>
+                  <td className="py-2 px-3">$90 / mo</td>
+                  <td className="py-2 px-3">$120 / mo</td>
+                  <td className="py-2 px-3">$87 / mo</td>
+                  <td className="py-2 pl-3 text-emerald-700 font-semibold">$0 / mo</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-3 font-sans font-medium text-slate-900">10 TB (10,000 GB)</td>
+                  <td className="py-2 px-3">$900 / mo</td>
+                  <td className="py-2 px-3">$1,200 / mo</td>
+                  <td className="py-2 px-3">$870 / mo</td>
+                  <td className="py-2 pl-3 text-emerald-700 font-semibold">$0 / mo</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-3 font-sans font-medium text-slate-900">100 TB (100,000 GB)</td>
+                  <td className="py-2 px-3">$9,000 / mo</td>
+                  <td className="py-2 px-3">$12,000 / mo</td>
+                  <td className="py-2 px-3">$8,700 / mo</td>
+                  <td className="py-2 pl-3 text-emerald-700 font-semibold">$0 / mo</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-slate-600">
+            Running private subnets on AWS? NAT Gateway data processing ($0.045/GB) and accidental S3 routing can double
+            your transfer bill. Audit your VPC layout with our{" "}
+            <Link
+              href="/tools/aws-nat-gateway-cost-auditor"
+              className="text-blue-600 hover:underline font-medium"
+            >
+              AWS NAT Gateway &amp; Egress Cost Auditor
+            </Link>
+            .
           </p>
         </div>
 
@@ -188,22 +247,6 @@ export default function CloudEgressPage() {
           </div>
         </div>
       </article>
-    
-        {/* Mini‑Landing‑Page Content – Auto‑generated */}
-        <article className="mt-16 pt-12 border-t border-slate-200 text-slate-700 leading-relaxed space-y-8 text-sm">
-          <h2 className="font-bold text-xl mb-4">Cloud Egress Cost Calculator – How It Works & Real‑World Usage</h2>
-          <p>This interactive calculator estimates <strong>Cloud Egress Cost Calculator</strong> based on the official pricing tables of the major cloud providers and LLM vendors. All rates are pulled from the public pricing pages and are frozen at the time of the last repository sync (March 2026).</p>
-          <h3 className="font-semibold mt-4 mb-2">Methodology</h3>
-          <p>We compute cost by multiplying the user‑provided usage metrics (token count, request count, data transfer, etc.) with the per‑unit price. For providers that offer <em>prompt‑caching</em> or <em>reserved‑capacity</em> discounts we apply the documented discount factor. Edge‑case handling (e.g., minimum billing increments) follows the provider’s pricing rules.</p>
-          <h3 className="font-semibold mt-4 mb-2">Example Scenarios</h3>
-          <ul className="list-disc pl-5 space-y-2">
-            <li>Scenario 1 – <strong>Monthly SaaS API usage</strong>: 10 M input tokens, 2 M output tokens, 5 % cached tokens. The calculator shows the breakdown per provider and the total monthly spend.</li>
-            <li>Scenario 2 – <strong>Batch data processing job</strong>: 500 GB egress from Cloud Run in us‑east‑1 vs. AWS Lambda. The tool highlights the cost‑effective region and any free‑tier allowances.</li>
-            <li>Scenario 3 – <strong>Developer‑level CI cost estimate</strong>: 100 k builds per month, each triggering a 2 s Cloud‑Run instance. This demonstrates the impact of per‑invocation pricing vs. per‑second billing.</li>
-          </ul>
-          <p>All numbers are displayed in USD and can be exported as CSV for further analysis.</p>
-        </article>
-
-</ToolShell>
+    </ToolShell>
   );
 }

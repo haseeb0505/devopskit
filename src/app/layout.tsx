@@ -17,8 +17,9 @@ export const metadata: Metadata = {
     "prompt caching savings",
     "rag embedding cost",
     "cloud run vs lambda",
+    "aws lambda pricing calculator",
     "egress cost calculator",
-    "kubernetes node bin packing",
+    "kubernetes bin packing",
     "devops tools",
     "cloud finops",
   ],
@@ -77,6 +78,13 @@ export default function RootLayout({
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
+        {siteConfig.cloudflareAnalyticsToken && (
+          <script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: siteConfig.cloudflareAnalyticsToken })}
+          />
+        )}
       </body>
     </html>
   );

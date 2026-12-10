@@ -183,7 +183,24 @@
         "gbSeconds": 400000
       },
       "gbSecondRate": 0.0000166667,
-      "requestPerMillion": 0.20
+      "requestPerMillion": 0.20,
+      "durationTiers": {
+        "x86": [
+          { "upToGbSeconds": 6000000000, "rate": 0.0000166667 },
+          { "upToGbSeconds": 15000000000, "rate": 0.0000150000 },
+          { "upToGbSeconds": null, "rate": 0.0000133334 }
+        ],
+        "arm": [
+          { "upToGbSeconds": 7500000000, "rate": 0.0000133334 },
+          { "upToGbSeconds": 18750000000, "rate": 0.0000120001 },
+          { "upToGbSeconds": null, "rate": 0.0000106667 }
+        ]
+      },
+      "ephemeralStorage": {
+        "includedMB": 512,
+        "perGbSecond": 0.0000000309
+      },
+      "region": "us-east-1"
     },
     "egress": {
       "aws": {

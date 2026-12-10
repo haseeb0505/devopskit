@@ -37,6 +37,7 @@ export default function VllmProfilerPage() {
 
   return (
     <ToolShell
+      slug="vllm-gpu-hardware-profiler"
       title="vLLM GPU Sizing & VRAM Hardware Profiler"
       description="Estimate exact VRAM allocation, KV cache compounding, Tensor Parallelism count, tokens/sec generation speed, and monthly cloud GPU expenses for self-hosting Llama 3.3, DeepSeek R1, and Qwen 2.5."
       category="AI & LLM"

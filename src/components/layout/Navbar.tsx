@@ -3,26 +3,8 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
-import {
-  Terminal,
-  Cpu,
-  Cloud,
-  ShieldCheck,
-  ChevronDown,
-  Layers,
-  Sparkles,
-  TrendingDown,
-  Server,
-  Network,
-  Database,
-  Lock,
-  Clock,
-  Zap,
-  ArrowRightLeft,
-  Box,
-  Brain,
-  Globe,
-} from "lucide-react";
+import { Terminal, Cpu, Cloud, ShieldCheck, ChevronDown } from "lucide-react";
+import { toolHref, toolsByCategory } from "@/config/tools";
 
 export default function Navbar() {
   const [toolsOpen, setToolsOpen] = useState(false);
@@ -40,132 +22,9 @@ export default function Navbar() {
   }, []);
 
   const toolCategories = [
-    {
-      name: "AI & LLM Economics",
-      icon: Cpu,
-      color: "text-blue-600",
-      bg: "bg-blue-50",
-      tools: [
-        {
-          name: "vLLM GPU Profiler ★",
-          href: "/tools/vllm-gpu-hardware-profiler",
-          desc: "VRAM, KV cache & cluster sizing",
-          icon: Cpu,
-        },
-        {
-          name: "GPT-4o vs Claude 3.7",
-          href: "/tools/gpt-4o-vs-claude-3-7-sonnet-cost",
-          desc: "Prompt caching discount crossover",
-          icon: ArrowRightLeft,
-        },
-        {
-          name: "DeepSeek R1 vs OpenAI o1",
-          href: "/tools/deepseek-r1-vs-openai-o1-cost",
-          desc: "Reasoning & thinking token pricing",
-          icon: Brain,
-        },
-        {
-          name: "LLM API Cost Calculator",
-          href: "/tools/llm-api-cost-calculator",
-          desc: "Compare GPT-4o, Gemini 2.5, Claude 3.7",
-          icon: Cpu,
-        },
-        {
-          name: "Prompt Caching Calculator",
-          href: "/tools/prompt-caching-calculator",
-          desc: "Model KV cache hit rates & monthly savings",
-          icon: TrendingDown,
-        },
-        {
-          name: "RAG Embedding Sizer",
-          href: "/tools/rag-embedding-cost-calculator",
-          desc: "Vector dimension storage & RAM math",
-          icon: Layers,
-        },
-        {
-          name: "AI Agent Loop Estimator",
-          href: "/tools/ai-agent-cost-estimator",
-          desc: "Multi-turn context window compounding",
-          icon: Sparkles,
-        },
-      ],
-    },
-    {
-      name: "Cloud FinOps",
-      icon: Cloud,
-      color: "text-indigo-600",
-      bg: "bg-indigo-50",
-      tools: [
-        {
-          name: "AWS NAT Gateway Auditor ★",
-          href: "/tools/aws-nat-gateway-cost-auditor",
-          desc: "S3 endpoint traps, cross-AZ & fck-nat",
-          icon: Network,
-        },
-        {
-          name: "K8s Karpenter Simulator ★",
-          href: "/tools/k8s-karpenter-bin-packing-simulator",
-          desc: "2D bin-packing & DaemonSet tax simulation",
-          icon: Box,
-        },
-        {
-          name: "Cloud Run vs AWS Lambda",
-          href: "/tools/cloud-run-vs-lambda-cost",
-          desc: "Serverless concurrency & free tiers",
-          icon: Server,
-        },
-        {
-          name: "Cloud Egress Calculator",
-          href: "/tools/cloud-egress-cost-calculator",
-          desc: "AWS, GCP & Azure bandwidth vs CDN",
-          icon: Globe,
-        },
-        {
-          name: "Postgres Storage Projection",
-          href: "/tools/cloud-sql-storage-calculator",
-          desc: "12-month disk growth & HA backup costs",
-          icon: Database,
-        },
-        {
-          name: "K8s Node Bin-Packing",
-          href: "/tools/k8s-node-bin-packing",
-          desc: "Optimize pod requests & eliminate waste",
-          icon: Cloud,
-        },
-      ],
-    },
-    {
-      name: "Developer Utilities",
-      icon: Terminal,
-      color: "text-emerald-600",
-      bg: "bg-emerald-50",
-      tools: [
-        {
-          name: "Cron Expression Tester",
-          href: "/tools/cron-expression-tester",
-          desc: "5-field schedule evaluator & next runs",
-          icon: Clock,
-        },
-        {
-          name: "JWT Decoder & Inspector",
-          href: "/tools/jwt-decoder-inspector",
-          desc: "100% in-browser safe claim parsing",
-          icon: Lock,
-        },
-        {
-          name: "JSON Payload Size Calculator",
-          href: "/tools/json-payload-size-calculator",
-          desc: "Raw, minified, Gzip & LLM token count",
-          icon: Terminal,
-        },
-        {
-          name: "API Rate Limit & Burst",
-          href: "/tools/api-rate-limit-calculator",
-          desc: "Token bucket capacity & Little's Law",
-          icon: Zap,
-        },
-      ],
-    },
+    { name: "AI & LLM Economics", icon: Cpu, color: "text-blue-600", bg: "bg-blue-50", tools: toolsByCategory("ai") },
+    { name: "Cloud FinOps", icon: Cloud, color: "text-indigo-600", bg: "bg-indigo-50", tools: toolsByCategory("cloud") },
+    { name: "Developer Utilities", icon: Terminal, color: "text-emerald-600", bg: "bg-emerald-50", tools: toolsByCategory("dev") },
   ];
 
   return (
@@ -227,19 +86,19 @@ export default function Navbar() {
 
                     <ul className="space-y-1">
                       {category.tools.map((tool) => (
-                        <li key={tool.href}>
+                        <li key={tool.slug}>
                           <Link
-                            href={tool.href}
+                            href={toolHref(tool.slug)}
                             onClick={() => setToolsOpen(false)}
                             className="group/item flex items-start gap-2.5 p-2 rounded-lg hover:bg-slate-50 transition-colors"
                           >
                             <tool.icon className="h-4 w-4 text-slate-400 group-hover/item:text-blue-600 shrink-0 mt-0.5" />
                             <div>
                               <div className="text-xs font-semibold text-slate-800 group-hover/item:text-blue-600 transition-colors">
-                                {tool.name}
+                                {tool.title}
                               </div>
                               <div className="text-[11px] text-slate-500 line-clamp-1">
-                                {tool.desc}
+                                {tool.tagline}
                               </div>
                             </div>
                           </Link>
