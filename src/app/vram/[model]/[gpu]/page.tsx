@@ -36,13 +36,14 @@ export async function generateMetadata({
   if (!best || !best.minGpus) return {};
 
   const title = `${model.shortName} on ${gpu.shortName}: VRAM & Cost`;
-  const description = `Can ${gpu.name} run ${model.name}? Yes — ${best.minGpus}× ${gpu.shortName} in ${best.label} (~${best.estimatedTokPerSec} tok/s, $${best.hourlyOnDemand.toFixed(2)}/hr). Full FP16, FP8, AWQ INT4, and GGUF Q4 VRAM breakdown.`;
+  const description = `Run ${model.shortName} on ${gpu.shortName}: ${best.minGpus}× ${gpu.shortName} in ${best.label} (~${best.estimatedTokPerSec} tok/s, $${best.hourlyOnDemand.toFixed(2)}/hr). Full FP16, FP8, AWQ INT4, and GGUF VRAM table.`;
   const url = `${siteConfig.url}/vram/${model.id}/${gpu.id}`;
   const ogImage = `${siteConfig.url}/og-default.jpg`;
 
   return {
     title,
     description,
+    robots: { index: false, follow: true },
     alternates: { canonical: url },
     openGraph: {
       title,
@@ -380,6 +381,38 @@ export default async function ModelOnGpuPage({
               </Link>
             ))}
           </div>
+        </section>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-5 text-xs text-slate-600">
+          <p>
+            <strong className="text-slate-900">Hardware &amp; Inference References:</strong>{" "}
+            <a
+              href="https://docs.vllm.ai/en/latest/configuration/optimization.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:underline"
+            >
+              vLLM Optimization &amp; KV Cache Docs
+            </a>{" "}
+            &middot;{" "}
+            <a
+              href="https://www.nvidia.com/en-us/data-center/h200/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:underline"
+            >
+              NVIDIA H200 Data Center GPUs
+            </a>{" "}
+            &middot;{" "}
+            <a
+              href="https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:underline"
+            >
+              AMD Instinct MI300X Specs
+            </a>
+          </p>
         </section>
       </div>
     </div>

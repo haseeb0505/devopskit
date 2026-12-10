@@ -268,6 +268,36 @@ export default function PromptCachingPage() {
             ))}
           </div>
         </div>
+
+        <div className="pt-4 border-t border-slate-200 text-xs text-slate-500">
+          <strong className="text-slate-700">Official Prompt Caching Documentation:</strong>{" "}
+          <a
+            href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline"
+          >
+            Anthropic Prompt Caching
+          </a>{" "}
+          &middot;{" "}
+          <a
+            href="https://platform.openai.com/docs/guides/prompt-caching"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline"
+          >
+            OpenAI Prompt Caching
+          </a>{" "}
+          &middot;{" "}
+          <a
+            href="https://ai.google.dev/gemini-api/docs/caching"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline"
+          >
+            Google Gemini Context Caching
+          </a>
+        </div>
       </article>
     </ToolShell>
   );

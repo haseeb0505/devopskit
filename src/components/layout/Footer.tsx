@@ -20,14 +20,11 @@ export default function Footer() {
               <span className="font-bold text-slate-900 text-base">
                 {siteConfig.shortName}
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 font-mono font-medium">
-                v1.0
-              </span>
             </div>
             <p className="text-xs text-slate-500 leading-relaxed">
               Transparent, client-side Cloud FinOps and AI token economics
-              calculators. Calculate architecture costs instantly with no
-              cookies and no personal data collection.
+              calculators. Calculate architecture costs instantly with zero
+              login and zero server-side input storage.
             </p>
           </div>
 
@@ -126,6 +123,11 @@ export default function Footer() {
                   Terms of Service & Disclaimer
                 </Link>
               </li>
+              <li>
+                <a href="/llms.txt" className="hover:text-blue-600 transition-colors">
+                  llms.txt (AI Index)
+                </a>
+              </li>
             </ul>
           </div>
         </div>
@@ -133,7 +135,7 @@ export default function Footer() {
         <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-2 text-slate-500">
             <Shield className="h-3.5 w-3.5 text-emerald-600" />
-            <span>Zero server storage. No cookies, no personal data. Pure client-side calculations.</span>
+            <span>Zero server storage. All calculator inputs stay 100% local in your browser.</span>
           </div>
           <p className="text-slate-500">
             © {currentYear} {siteConfig.shortName}. All calculations are estimates based on public provider rate cards.

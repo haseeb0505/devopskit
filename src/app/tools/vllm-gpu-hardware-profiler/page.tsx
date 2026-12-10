@@ -41,7 +41,7 @@ export default function VllmProfilerPage() {
     <ToolShell
       slug="vllm-gpu-hardware-profiler"
       title="vLLM GPU Sizing & VRAM Hardware Profiler"
-      description="Estimate exact VRAM allocation, KV cache compounding, Tensor Parallelism count, tokens/sec generation speed, and monthly cloud GPU expenses for self-hosting Llama 3.3, DeepSeek R1, and Qwen 2.5."
+      description="Estimate exact VRAM allocation, KV cache compounding, Tensor Parallelism count, tokens/sec generation speed, and monthly cloud GPU expenses for self-hosting Llama 3.3, DeepSeek R1, and Qwen3."
       category="AI & LLM"
       categoryHref="/#ai-calculators"
       badge="vLLM v0.6+ Profiler"
@@ -150,6 +150,47 @@ export default function VllmProfilerPage() {
             </li>
           </ul>
         </div>
+
+        <div className="pt-4 border-t border-slate-200 text-xs text-slate-500">
+          <strong className="text-slate-700">Official Hardware &amp; Inference References:</strong>{" "}
+          <a
+            href="https://docs.vllm.ai/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline"
+          >
+            vLLM Documentation
+          </a>{" "}
+          &middot;{" "}
+          <a
+            href="https://www.nvidia.com/en-us/data-center/h200/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline"
+          >
+            NVIDIA H200 Data Center GPUs
+          </a>{" "}
+          &middot;{" "}
+          <a
+            href="https://aws.amazon.com/ec2/instance-types/p5/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline"
+          >
+            AWS EC2 P5 Instance Pricing
+          </a>
+        </div>
+        <section className="space-y-4">
+          <h2 className="text-xl font-bold text-slate-900">Frequently Asked Questions</h2>
+          <div className="space-y-3">
+            {faqs.map((faq) => (
+              <div key={faq.question} className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <h3 className="font-semibold text-slate-900 text-sm mb-1.5">{faq.question}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{faq.answer}</p>
+              </div>
+            ))}
+          </div>
+        </section>
       </article>
     </ToolShell>
   );

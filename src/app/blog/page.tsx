@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Clock, Sparkles } from "lucide-react";
 import { BLOG_POSTS, blogHref } from "@/config/blog";
-import { siteConfig } from "@/config/site";
+import { generatePageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Engineering Blog: Cloud FinOps & AI Infra Guides",
-  description:
-    "Deep-dive engineering guides on vLLM KV cache batching, AWS NAT Gateway egress traps, Lambda Arm64 vs Cloud Run concurrency, and cloud cost optimization — each with an embedded live 3D/2D simulator.",
-  alternates: { canonical: `${siteConfig.url}/blog` },
-};
+export const metadata: Metadata = generatePageMetadata(
+  "Engineering Blog: Cloud FinOps & AI Infra Guides",
+  "Deep-dive engineering guides on vLLM batching, prompt caching, AWS NAT & cross-AZ taxes, Karpenter EKS bin-packing, and serverless concurrency.",
+  "/blog"
+);
 
 export default function BlogIndexPage() {
   return (
@@ -29,7 +28,9 @@ export default function BlogIndexPage() {
         </header>
 
         <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {BLOG_POSTS.map((post) => (
+          {[...BLOG_POSTS]
+            .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+            .map((post) => (
             <Link
               key={post.slug}
               href={blogHref(post.slug)}

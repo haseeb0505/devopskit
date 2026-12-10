@@ -129,6 +129,47 @@ export default function AIAgentCostPage() {
             this non-linear compounding can multiply API expenditure by 5× to 10×
             compared to naive single-call estimations.
           </p>
+          <p className="mt-3">
+            Mathematically, for an agent starting with base prompt <code>P</code>{" "}
+            and appending <code>D</code> tokens of tool output and reasoning per
+            turn across <code>N</code> turns, cumulative input tokens follow an
+            arithmetic series: <code>Total Input = N × P + D × N × (N - 1) / 2</code>.
+            Doubling the loop depth from 8 turns to 16 turns does not double the
+            bill—it increases the tool-output re-read term by <strong>4.3×</strong>{" "}
+            (from <code>28 × D</code> to <code>120 × D</code>).
+          </p>
+          <h3 className="text-lg font-bold text-slate-900 mt-6 mb-2">
+            Four Production Levers to Cut Agent Spend by 60–85%
+          </h3>
+          <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
+            <li>
+              <strong>Enable prompt caching on the growing prefix:</strong> Because
+              each turn appends new tool results strictly to the end of the message
+              array, turns 2 through N share an identical prefix with the previous
+              turn. On Anthropic Claude (90% read discount) or OpenAI (50% read
+              discount), caching turns quadratic input spend into near-linear spend.
+            </li>
+            <li>
+              <strong>Truncate and summarize verbose tool outputs:</strong> Raw
+              <code>curl</code> responses, full stack traces, or 400-line{" "}
+              <code>grep</code> dumps silently inject 4,000–12,000 tokens into every
+              subsequent turn. Cap tool payloads (e.g., head/tail 60 lines) before
+              appending them to state.
+            </li>
+            <li>
+              <strong>Use tiered model routing (Planner vs. Executor):</strong>{" "}
+              Reserve frontier reasoning models for initial planning and final
+              synthesis, while routing repetitive extraction, JSON validation, or
+              search-result filtering to lightweight models like GPT-4o mini or
+              Gemini 2.5 Flash.
+            </li>
+            <li>
+              <strong>Enforce circuit breakers and dollar budgets per run:</strong>{" "}
+              Track cumulative tokens inside your orchestrator loop and abort with
+              a graceful fallback if a single session exceeds a hard turn cap (e.g.,
+              12 steps) or token ceiling (e.g., 150k cumulative tokens).
+            </li>
+          </ul>
         </div>
 
         <div>
@@ -150,6 +191,36 @@ export default function AIAgentCostPage() {
               </div>
             ))}
           </div>
+        </div>
+
+        <div className="pt-4 border-t border-slate-200 text-xs text-slate-500">
+          <strong className="text-slate-700">Official Pricing References:</strong>{" "}
+          <a
+            href="https://openai.com/api/pricing/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline"
+          >
+            OpenAI API Pricing
+          </a>{" "}
+          &middot;{" "}
+          <a
+            href="https://www.anthropic.com/pricing"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline"
+          >
+            Anthropic Pricing
+          </a>{" "}
+          &middot;{" "}
+          <a
+            href="https://ai.google.dev/pricing"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline"
+          >
+            Google Gemini API Pricing
+          </a>
         </div>
       </article>
     </ToolShell>

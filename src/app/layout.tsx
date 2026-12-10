@@ -3,6 +3,7 @@ import "./globals.css";
 import { siteConfig } from "@/config/site";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import AdSenseScript from "@/components/layout/AdSenseScript";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -71,21 +72,22 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {siteConfig.adsensePublisherId &&
-          siteConfig.adsensePublisherId !== "pub-0000000000000000" && (
-            <script
-              async
-              src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${siteConfig.adsensePublisherId}`}
-              crossOrigin="anonymous"
-            />
-          )}
+        <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt — AI-readable site index" />
+        <link rel="alternate" type="text/plain" href="/llms-full.txt" title="LLMs-full.txt — Full AI tool specifications" />
       </head>
       <body
         suppressHydrationWarning
         className="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased selection:bg-blue-600 selection:text-white"
       >
+        <AdSenseScript />
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-slate-900 focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <Navbar />
-        <main className="flex-1">{children}</main>
+        <main id="main-content" className="flex-1">{children}</main>
         <Footer />
         {siteConfig.cloudflareAnalyticsToken && (
           <script

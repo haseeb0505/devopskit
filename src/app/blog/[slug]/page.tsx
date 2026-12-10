@@ -8,9 +8,13 @@ import { siteConfig } from "@/config/site";
 import { toolHref } from "@/config/tools";
 import { simulatorHref } from "@/config/simulators";
 import EmbedButton from "@/components/tools/EmbedButton";
+import RichText from "@/components/ui/RichText";
 import KvCacheBatchingSimulator from "@/components/simulators/KvCacheBatchingSimulator";
 import NatGatewayPacketSimulator from "@/components/simulators/NatGatewayPacketSimulator";
 import ServerlessConcurrencySimulator from "@/components/simulators/ServerlessConcurrencySimulator";
+import PromptCachingSimulator from "@/components/simulators/PromptCachingSimulator";
+import K8sAutoscalingSimulator from "@/components/simulators/K8sAutoscalingSimulator";
+import MultiAzLoadBalancerSimulator from "@/components/simulators/MultiAzLoadBalancerSimulator";
 
 export function generateStaticParams() {
   return BLOG_POSTS.map((post) => ({ slug: post.slug }));
@@ -25,7 +29,9 @@ export async function generateMetadata({
   const post = getBlogPost(slug);
   if (!post) return {};
   const url = `${siteConfig.url}${blogHref(post.slug)}`;
-  const ogImage = `${siteConfig.url}${post.heroImage}`;
+  const ogImage = post.heroImage.endsWith(".svg")
+    ? `${siteConfig.url}/og-default.jpg`
+    : `${siteConfig.url}${post.heroImage}`;
   return {
     title: post.shortTitle,
     description: post.description,
@@ -60,6 +66,12 @@ function renderInlineSimulator(slug: string) {
       return <NatGatewayPacketSimulator />;
     case "serverless-concurrency":
       return <ServerlessConcurrencySimulator />;
+    case "prompt-caching-prefix":
+      return <PromptCachingSimulator />;
+    case "k8s-autoscaling":
+      return <K8sAutoscalingSimulator />;
+    case "multi-az-load-balancing":
+      return <MultiAzLoadBalancerSimulator />;
     default:
       return null;
   }
@@ -75,7 +87,10 @@ export default async function BlogPostPage({
   if (!post) notFound();
 
   const url = `${siteConfig.url}${blogHref(post.slug)}`;
-  const otherPosts = BLOG_POSTS.filter((p) => p.slug !== post.slug);
+  const schemaImage = post.heroImage.endsWith(".svg")
+    ? `${siteConfig.url}/og-default.jpg`
+    : `${siteConfig.url}${post.heroImage}`;
+  const otherPosts = BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 4);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -84,7 +99,7 @@ export default async function BlogPostPage({
         "@type": "Article",
         headline: post.title,
         description: post.description,
-        image: `${siteConfig.url}${post.heroImage}`,
+        image: schemaImage,
         datePublished: post.publishedAt,
         dateModified: post.updatedAt,
         mainEntityOfPage: url,
@@ -141,7 +156,10 @@ export default async function BlogPostPage({
             <span className="inline-flex items-center gap-1 text-slate-500">
               <Clock className="h-3.5 w-3.5" /> {post.readTimeMin} min read
             </span>
-            <span className="text-slate-400">· Updated {post.updatedAt}</span>
+            <span className="text-slate-400">· Published {post.publishedAt}</span>
+            {post.updatedAt !== post.publishedAt && (
+              <span className="text-slate-400">· Updated {post.updatedAt}</span>
+            )}
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
@@ -183,7 +201,9 @@ export default async function BlogPostPage({
             {post.takeaways.map((item) => (
               <li key={item} className="flex items-start gap-2.5">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                <span className="leading-relaxed">{item}</span>
+                <span className="leading-relaxed">
+                  <RichText text={item} />
+                </span>
               </li>
             ))}
           </ul>
@@ -220,9 +240,19 @@ export default async function BlogPostPage({
 
               {sec.paragraphs.map((p, idx) => (
                 <p key={idx} className="text-[15px] leading-relaxed text-slate-700">
-                  {p}
+                  <RichText text={p} />
                 </p>
               ))}
+
+              {sec.bullets && sec.bullets.length > 0 && (
+                <ul className="list-disc pl-5 space-y-2 text-[15px] text-slate-700">
+                  {sec.bullets.map((b, bIdx) => (
+                    <li key={bIdx} className="leading-relaxed">
+                      <RichText text={b} />
+                    </li>
+                  ))}
+                </ul>
+              )}
 
               {sec.table && (
                 <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
@@ -259,7 +289,9 @@ export default async function BlogPostPage({
                   <div className="text-xs font-bold font-mono uppercase tracking-wider text-blue-800">
                     {sec.callout.title}
                   </div>
-                  <p className="text-sm text-slate-800 leading-relaxed">{sec.callout.body}</p>
+                  <p className="text-sm text-slate-800 leading-relaxed">
+                    <RichText text={sec.callout.body} />
+                  </p>
                 </div>
               )}
 
@@ -306,7 +338,9 @@ export default async function BlogPostPage({
               {post.faqs.map((f) => (
                 <div key={f.question} className="p-4 rounded-xl bg-white border border-slate-200">
                   <h3 className="font-semibold text-slate-900 text-sm mb-1.5">{f.question}</h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">{f.answer}</p>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    <RichText text={f.answer} />
+                  </p>
                 </div>
               ))}
             </div>

@@ -21,7 +21,7 @@ const faqs = [
       "Major providers like OpenAI and Anthropic offer 50% to 90% discounts on prompt tokens that are reused across repeated calls within a short time window (typically 5 to 60 minutes).",
   },
   {
-    question: "Why do reasoning models like o1 or o3-mini cost more?",
+    question: "Why do reasoning models like o1, o3, or o4-mini cost more?",
     answer:
       "Reasoning models generate internal hidden reasoning tokens before outputting their final response. You are billed for both visible output tokens and internal thinking tokens at the output rate.",
   },
@@ -292,7 +292,7 @@ export default function LLMCostPage() {
                 3. Over-Engineering with Reasoning Models
               </h4>
               <p className="text-xs text-slate-600">
-                Deploying models like OpenAI o1 or o3-mini for simple extraction,
+                Deploying models like OpenAI o1, o3, or o4-mini for simple extraction,
                 classification, or translation tasks is a massive FinOps blunder.
                 Reasoning tokens count as billable output tokens and can multiply
                 the cost of a simple query by 10× to 30×.

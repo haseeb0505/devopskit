@@ -34,7 +34,7 @@ export async function generateMetadata({
   const meta = EMBED_REGISTRY[slug];
   if (!meta) return {};
   return {
-    title: `Embed: ${meta.title} | DevOpsKit`,
+    title: `Embed: ${meta.title}`,
     robots: { index: false, follow: true },
   };
 }

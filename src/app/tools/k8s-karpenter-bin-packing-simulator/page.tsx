@@ -6,7 +6,7 @@ import { generateToolMetadata, generateStructuredData } from "@/lib/seo";
 
 export const metadata: Metadata = generateToolMetadata(
   "Karpenter vs Cluster Autoscaler Simulator (EKS)",
-  "Compare AWS Karpenter dynamic node provisioning against Kubernetes Cluster Autoscaler static node groups. Model DaemonSet tax, Spot savings, and monthly EC2 cost reduction.",
+  "Compare AWS Karpenter dynamic node provisioning against Cluster Autoscaler static node groups. Model DaemonSet tax, Spot savings, and EC2 cost.",
   "k8s-karpenter-bin-packing-simulator"
 );
 
@@ -79,6 +79,69 @@ export default function KarpenterSimulatorPage() {
               </p>
             </div>
           </div>
+
+          <h3 className="text-lg font-bold text-slate-900 mt-8 mb-3">
+            Worked Example: Fixed ASG vs. Karpenter Right-Sizing (120 Mixed Pods)
+          </h3>
+          <p className="mb-3">
+            Suppose a production EKS cluster runs two workload profiles simultaneously: <strong>80 API pods</strong>{" "}
+            requesting <code>1.0 vCPU / 2 GiB RAM</code> (compute-skewed 1:2 ratio) and <strong>40 worker pods</strong>{" "}
+            requesting <code>0.5 vCPU / 4 GiB RAM</code> (memory-skewed 1:8 ratio), plus <code>0.5 vCPU / 1.5 GiB</code>{" "}
+            of DaemonSet and kube-reserved overhead per node:
+          </p>
+          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white mb-4">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead className="bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">Provisioning Strategy</th>
+                  <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">Nodes Provisioned</th>
+                  <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">DaemonSet Overhead</th>
+                  <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">Est. Monthly EC2 Spend</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">Cluster Autoscaler (m6i.2xlarge ASG)</td>
+                  <td className="px-4 py-2.5 font-mono">18 nodes (144 vCPU / 576 GiB)</td>
+                  <td className="px-4 py-2.5 font-mono">9.0 vCPU / 27 GiB</td>
+                  <td className="px-4 py-2.5 font-mono">~$5,050 / mo</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">Karpenter On-Demand (c7g + r7g mix)</td>
+                  <td className="px-4 py-2.5 font-mono">7 nodes (112 vCPU / 352 GiB)</td>
+                  <td className="px-4 py-2.5 font-mono">3.5 vCPU / 10.5 GiB</td>
+                  <td className="px-4 py-2.5 font-mono">~$3,180 / mo (-37%)</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">Karpenter Spot + On-Demand Fallback</td>
+                  <td className="px-4 py-2.5 font-mono">7 nodes (diversified pools)</td>
+                  <td className="px-4 py-2.5 font-mono">3.5 vCPU / 10.5 GiB</td>
+                  <td className="px-4 py-2.5 font-mono">~$1,490 / mo (-70%)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 className="text-base font-bold text-slate-900 mb-2">
+            Common EKS Bin-Packing Pitfalls
+          </h3>
+          <ul className="list-disc pl-5 space-y-1.5 text-slate-600 mb-4">
+            <li>
+              <strong>Oversized pod requests from copy-pasted Helm charts:</strong> If pods request 2 vCPU but peak
+              at 250 millicores, neither Karpenter nor Cluster Autoscaler can reclaim that reserved gap—pair
+              Karpenter with Vertical Pod Autoscaler (VPA) recommendations or Goldilocks audits.
+            </li>
+            <li>
+              <strong>Strict pod anti-affinity blocking consolidation:</strong> Using{" "}
+              <code>requiredDuringSchedulingIgnoredDuringExecution</code> for single-pod-per-node rules prevents
+              Karpenter from packing small replicas onto larger, cheaper nodes. Prefer{" "}
+              <code>topologySpreadConstraints</code> across Availability Zones instead.
+            </li>
+            <li>
+              <strong>AWS VPC CNI IP-per-node ceilings:</strong> On smaller EC2 sizes (like <code>m6i.large</code>),
+              ENI IP limits cap pods at 29 long before CPU or RAM fills up. Enable VPC CNI prefix delegation to
+              raise pod density by 3–4×.
+            </li>
+          </ul>
           <p className="mt-4 text-xs text-slate-600">
             Sizing a fixed node pool or checking how many pods fit per node? Use our standalone{" "}
             <Link
@@ -110,6 +173,27 @@ export default function KarpenterSimulatorPage() {
               </div>
             ))}
           </div>
+        </div>
+
+        <div className="pt-4 border-t border-slate-200 text-xs text-slate-500">
+          <strong className="text-slate-700">Official Technical &amp; Pricing References:</strong>{" "}
+          <a
+            href="https://karpenter.sh/docs/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline"
+          >
+            Karpenter Documentation
+          </a>{" "}
+          &middot;{" "}
+          <a
+            href="https://aws.amazon.com/ec2/pricing/on-demand/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline"
+          >
+            AWS EC2 On-Demand Pricing
+          </a>
         </div>
       </article>
     </ToolShell>

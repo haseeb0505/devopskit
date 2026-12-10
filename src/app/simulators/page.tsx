@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SIMULATORS, simulatorHref } from "@/config/simulators";
-import { siteConfig } from "@/config/site";
+import { generatePageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Interactive Cloud & LLM FinOps Simulators",
-  description:
-    "Watch vLLM KV cache batching, AWS NAT Gateway packet flow, Kubernetes Karpenter autoscaling, Lambda vs Cloud Run concurrency, and API retry storms react live — with real-time dollar cost telemetry.",
-  alternates: { canonical: `${siteConfig.url}/simulators` },
-};
+export const metadata: Metadata = generatePageMetadata(
+  "Interactive Cloud & LLM FinOps Simulators",
+  "Watch vLLM KV cache batching, AWS NAT Gateway packet flow, Karpenter autoscaling, Lambda vs Cloud Run, and API retry storms react live with dollar telemetry.",
+  "/simulators"
+);
 
 export default function SimulatorsIndexPage() {
   return (

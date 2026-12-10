@@ -37,7 +37,8 @@ export default function CronTesterPage() {
     "Cron Expression Tester",
     "Test, validate, and convert cron schedule expressions into human-readable language.",
     "cron-expression-tester",
-    faqs
+    faqs,
+    { includeDataset: false }
   );
 
   return (
@@ -70,7 +71,7 @@ export default function CronTesterPage() {
               </p>
             </div>
             <span className="mt-2 sm:mt-0 inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 self-start sm:self-auto">
-              ✓ Verified March 2026
+              ✓ Verified Dec 2026
             </span>
           </div>
 
@@ -128,17 +129,94 @@ export default function CronTesterPage() {
           </div>
         </div>
 
-        <div>
-          <h2 className="text-2xl font-bold text-slate-900 mb-3">
-            Cron Syntax Standards in Cloud Architectures
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold text-slate-900">
+            Cron Syntax Standards &amp; Production Pitfalls
           </h2>
           <p>
             Cron expressions are ubiquitous in modern cloud engineering—powering
             AWS EventBridge rules, Google Cloud Scheduler, Kubernetes CronJobs,
             and GitHub Actions workflows. However, subtle syntax variations
-            between 5-field POSIX cron and 6-field quartz cron frequently cause
-            misconfigured schedules.
+            between 5-field POSIX cron and 6-field Quartz/AWS cron frequently cause
+            silent scheduling bugs or missed batch windows.
           </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1.5">
+              <h3 className="font-bold text-slate-900 text-sm">Day-of-Week Off-by-One Traps</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Standard Linux and Kubernetes CronJobs treat Sunday as <code>0</code> (or <code>7</code>) and Monday as{" "}
+                <code>1</code>. AWS EventBridge uses <code>1–7</code> where <code>1</code> is Sunday—meaning a schedule
+                copied verbatim from Kubernetes to EventBridge will shift by an entire day unless you use named days
+                like <code>MON-FRI</code>.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1.5">
+              <h3 className="font-bold text-slate-900 text-sm">Daylight Saving Time (DST) &amp; Overlap</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Running critical billing or ETL jobs in local timezones risks skipped executions during spring-forward
+                transitions and duplicate runs during fall-back hours. Always schedule production cron jobs in{" "}
+                <code>UTC</code> and set <code>concurrencyPolicy: Forbid</code> in Kubernetes CronJobs to prevent
+                overlapping runs.
+              </p>
+            </div>
+          </div>
+
+          <h3 className="text-lg font-bold text-slate-900 pt-2">
+            Production Cron Reference Recipes (5-Field POSIX / Kubernetes / GitHub Actions)
+          </h3>
+          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead className="bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">Expression</th>
+                  <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">Schedule Meaning</th>
+                  <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">Common Production Use</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                <tr>
+                  <td className="px-4 py-2.5 font-mono font-semibold text-slate-900">*/5 * * * *</td>
+                  <td className="px-4 py-2.5">Every 5 minutes (00, 05, 10...)</td>
+                  <td className="px-4 py-2.5">Health probes, queue lag metrics, cache refresh</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-mono font-semibold text-slate-900">17 * * * *</td>
+                  <td className="px-4 py-2.5">Hourly at minute 17 (staggered)</td>
+                  <td className="px-4 py-2.5">Avoids top-of-hour (:00) DB/API thundering herds</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-mono font-semibold text-slate-900">0 2 * * 1-5</td>
+                  <td className="px-4 py-2.5">02:00 UTC Monday through Friday</td>
+                  <td className="px-4 py-2.5">Weekday warehouse syncs &amp; billing reconciliation</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-mono font-semibold text-slate-900">30 4 1 * *</td>
+                  <td className="px-4 py-2.5">04:30 UTC on the 1st of every month</td>
+                  <td className="px-4 py-2.5">Monthly invoice generation &amp; FinOps cost reports</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 className="text-base font-bold text-slate-900 pt-1">
+            Reliability Best Practices for Scheduled Jobs
+          </h3>
+          <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
+            <li>
+              <strong>Avoid scheduling everything at <code>0 * * * *</code>:</strong> Top-of-the-hour schedules cause
+              synchronized CPU and database connection spikes across microservices. Offset non-urgent jobs to prime
+              minutes like <code>13</code>, <code>29</code>, or <code>47</code>.
+            </li>
+            <li>
+              <strong>Watch the Day-of-Month + Day-of-Week OR rule:</strong> In POSIX cron, specifying both Day of
+              Month (e.g. <code>15</code>) and Day of Week (e.g. <code>FRI</code>) triggers when <em>either</em>{" "}
+              matches—not only on Friday the 15th.
+            </li>
+            <li>
+              <strong>Set <code>startingDeadlineSeconds</code> in Kubernetes:</strong> If a controller misses a
+              scheduled tick during a cluster upgrade, a tight deadline prevents hundreds of backlogged jobs from
+              firing simultaneously on recovery.
+            </li>
+          </ul>
         </div>
 
         <div>

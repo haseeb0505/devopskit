@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
 import { tools, toolHref } from "@/config/tools";
@@ -44,9 +44,26 @@ const ALL_ITEMS: CatalogItem[] = [
   })),
 ];
 
+const HASH_TO_TAB: Record<string, FilterTab> = {
+  "#ai-calculators": "ai",
+  "#cloud-finops": "cloud",
+  "#developer-utilities": "dev",
+  "#simulators": "simulators",
+};
+
 export default function HomeCatalog() {
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
   const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    const syncHash = () => {
+      const matched = HASH_TO_TAB[window.location.hash];
+      if (matched) setActiveTab(matched);
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, []);
 
   const tabs: { id: FilterTab; label: string; count: number }[] = [
     { id: "all", label: "All", count: ALL_ITEMS.length },
@@ -71,7 +88,12 @@ export default function HomeCatalog() {
   }, [activeTab, query]);
 
   return (
-    <section id="catalog" className="scroll-mt-20 space-y-6">
+    <section id="catalog" className="relative scroll-mt-20 space-y-6">
+      <div className="h-0 !mt-0" aria-hidden="true">
+        <div id="ai-calculators" className="scroll-mt-24" />
+        <div id="cloud-finops" className="scroll-mt-24" />
+        <div id="developer-utilities" className="scroll-mt-24" />
+      </div>
       <h2 className="sr-only">Interactive Simulators &amp; Cloud FinOps Calculators</h2>
       {/* Unified Filter & Search Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200">
@@ -101,9 +123,15 @@ export default function HomeCatalog() {
         </div>
 
         <div className="relative w-full md:w-72">
+          <label htmlFor="catalog-search" className="sr-only">
+            Filter simulators and calculators
+          </label>
           <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
-            type="text"
+            id="catalog-search"
+            name="q"
+            type="search"
+            aria-label="Filter simulators and calculators"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter: lambda, vllm, nat, k8s..."

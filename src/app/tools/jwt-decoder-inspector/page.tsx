@@ -32,7 +32,8 @@ export default function JwtDecoderPage() {
     "JWT Token Decoder & Inspector",
     "Decode and inspect JSON Web Tokens locally in the browser without server transmission.",
     "jwt-decoder-inspector",
-    faqs
+    faqs,
+    { includeDataset: false }
   );
 
   return (
@@ -65,7 +66,7 @@ export default function JwtDecoderPage() {
               </p>
             </div>
             <span className="mt-2 sm:mt-0 inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 self-start sm:self-auto">
-              ✓ Verified March 2026
+              ✓ Verified Dec 2026
             </span>
           </div>
 
@@ -123,21 +124,45 @@ export default function JwtDecoderPage() {
           </div>
         </div>
 
-        <div>
-          <h2 className="text-2xl font-bold text-slate-900 mb-3">
-            Client-Side Token Security &amp; Zero-Trust Inspection
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold text-slate-900">
+            Client-Side Token Security &amp; Production JWT Best Practices
           </h2>
           <p>
-            JSON Web Tokens (RFC 7519) are standard mechanisms for transmitting
-            stateless identity assertions between API microservices. However,
-            debugging tokens during active development poses serious security
-            hazards when developers paste production authorization headers into
-            arbitrary third-party websites.
+            JSON Web Tokens (RFC 7519) are the default mechanism for passing
+            stateless identity assertions across API gateways and microservices.
+            Because a JWT&apos;s header and payload are only Base64URL-encoded (not
+            encrypted), anyone with the token string can read its claims—and pasting
+            a live bearer token into a server-backed web debugger can leak active
+            session credentials into third-party access logs.
           </p>
-          <p className="mt-3">
-            DevOpsKit ensures complete zero-trust confidentiality: the decoding
-            logic executes strictly within your browser&apos;s isolated V8 context.
+          <p>
+            DevOpsKit executes all Base64URL decoding and expiration countdowns
+            locally inside your browser&apos;s JavaScript runtime with zero network
+            requests. You can disconnect from the internet after loading this page
+            and inspect tokens completely offline.
           </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1.5">
+              <h3 className="font-bold text-slate-900 text-sm">Never Trust Unverified Claims</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Decoding a JWT is not the same as verifying it. Backend services must
+                always validate the cryptographic signature against a pinned key or JWKS
+                endpoint, explicitly whitelist allowed algorithms (preventing{" "}
+                <code>alg: &quot;none&quot;</code> and RS256-to-HS256 confusion attacks),
+                and check <code>exp</code>, <code>iss</code>, and <code>aud</code> claims.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1.5">
+              <h3 className="font-bold text-slate-900 text-sm">Keep Token Payloads Compact</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Because JWTs travel inside the <code>Authorization</code> HTTP header on
+                every API call, stuffing hundreds of RBAC permissions into the payload
+                quickly bloats headers past common 4 KB–8 KB proxy limits (NGINX, ALB,
+                Cloudflare) and inflates bandwidth on high-RPS services.
+              </p>
+            </div>
+          </div>
         </div>
 
         <div>

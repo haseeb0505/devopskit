@@ -25,14 +25,20 @@ export interface BlogPost {
   title: string;
   shortTitle: string;
   description: string;
-  category: "AI Infrastructure" | "AWS FinOps" | "Serverless & Cloud";
+  category: "AI Infrastructure" | "AWS FinOps" | "Serverless & Cloud" | "Kubernetes FinOps";
   publishedAt: string;
   updatedAt: string;
   readTimeMin: number;
   heroImage: string;
   heroAlt: string;
   tags: string[];
-  simulatorSlug: "llm-kv-cache-batching" | "aws-nat-gateway-flow" | "serverless-concurrency";
+  simulatorSlug:
+    | "llm-kv-cache-batching"
+    | "aws-nat-gateway-flow"
+    | "serverless-concurrency"
+    | "prompt-caching-prefix"
+    | "k8s-autoscaling"
+    | "multi-az-load-balancing";
   simulatorTitle: string;
   simulatorCaption: string;
   pairedToolSlug: string;
@@ -50,11 +56,11 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "How vLLM Continuous Batching Cuts Self-Hosted LLM Cost by 10× (Interactive KV Cache Guide)",
     shortTitle: "vLLM Continuous Batching & KV Cache Economics",
     description:
-      "Why self-hosting Llama 3.3 70B or Qwen3 costs $13+/1M tokens at batch=1 and drops under $1.30/1M at batch=16 — plus how PagedAttention KV cache exhaustion causes preemption cliffs.",
+      "Why self-hosting Llama 3.3 70B or Qwen3 drops from $16.72/1M at batch=1 to $1.39/1M at batch=16 — and how KV cache limits trigger preemptions.",
     category: "AI Infrastructure",
-    publishedAt: "2026-12-10",
+    publishedAt: "2026-11-24",
     updatedAt: "2026-12-10",
-    readTimeMin: 7,
+    readTimeMin: 4,
     heroImage: "/images/blog/vllm-continuous-batching.jpg",
     heroAlt: "3D isometric GPU cluster showing vLLM PagedAttention KV cache blocks and continuous batching streams",
     tags: ["vLLM", "PagedAttention", "KV Cache", "GPU FinOps", "Open-Weight LLMs"],
@@ -78,7 +84,7 @@ export const BLOG_POSTS: BlogPost[] = [
         id: "why-batch-1-is-expensive",
         heading: "1. Why Self-Hosting at Batch = 1 Loses to API Pricing",
         paragraphs: [
-          "The most common mistake engineering teams make when benchmarking a self-hosted LLM on an H100 or A100 is running a single prompt, measuring 45 tokens/second, and dividing the GPU's hourly rental price by that single stream. At $2.89/hr for a cloud H100, 45 tok/s produces only 162,000 tokens per hour — an eye-watering $17.80 per 1M output tokens, far worse than frontier APIs.",
+          "The most common mistake engineering teams make when benchmarking a self-hosted LLM on an H100 or A100 is running a single prompt, measuring ~48 tokens/second, and dividing the GPU's hourly rental price by that single stream. At $2.89/hr for a cloud H100, 48 tok/s produces only 172,800 tokens per hour — an eye-watering $16.72 per 1M output tokens, far worse than frontier APIs.",
           "Autoregressive LLM decoding is bottlenecked by HBM memory bandwidth, not Tensor Core FLOPs. Every single output token requires streaming the entire model weight matrix from HBM into SRAM. At batch = 1, over 95% of your H100's compute units sit idle waiting on memory.",
         ],
         table: {
@@ -140,11 +146,11 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "The $1,200/mo AWS NAT Gateway S3 Trap (Interactive VPC Demo + Terraform Fix)",
     shortTitle: "The $1,200/mo AWS NAT Gateway S3 Trap",
     description:
-      "Why private-subnet EC2 and EKS pods talking to S3 or DynamoDB silently rack up $0.045/GB NAT Gateway processing fees — and the 6-line Terraform Gateway Endpoint that drops it to $0.",
+      "Why private-subnet EC2 and EKS traffic to S3 or DynamoDB silently racks up $0.045/GB NAT Gateway fees — and the 6-line Terraform fix to drop it to $0.",
     category: "AWS FinOps",
-    publishedAt: "2026-12-10",
+    publishedAt: "2026-12-02",
     updatedAt: "2026-12-10",
-    readTimeMin: 6,
+    readTimeMin: 4,
     heroImage: "/images/blog/aws-nat-gateway-s3-trap.jpg",
     heroAlt: "3D isometric VPC network routing private subnet traffic directly to S3 via a free Gateway Endpoint bypassing the NAT Gateway",
     tags: ["AWS NAT Gateway", "VPC Endpoints", "S3 Egress", "Terraform", "fck-nat"],
@@ -230,11 +236,11 @@ resource "aws_vpc_endpoint" "dynamodb" {
     title: "AWS Lambda Pricing in 2026: Arm64 vs x86, Concurrency & When Cloud Run Wins",
     shortTitle: "AWS Lambda Pricing 2026: Arm64 vs Cloud Run",
     description:
-      "A complete 2026 breakdown of AWS Lambda GB-second tiers, Graviton2 Arm64 savings, cold-start concurrency explosions, and the exact request volume where Google Cloud Run becomes 3–5× cheaper.",
+      "2026 breakdown of AWS Lambda GB-second tiers, Graviton2 Arm64 savings, cold-start concurrency costs, and when Google Cloud Run becomes 3–5× cheaper.",
     category: "Serverless & Cloud",
-    publishedAt: "2026-12-10",
+    publishedAt: "2026-12-09",
     updatedAt: "2026-12-10",
-    readTimeMin: 6,
+    readTimeMin: 3,
     heroImage: "/images/blog/lambda-vs-cloud-run.jpg",
     heroAlt: "3D isometric comparison of many 1:1 AWS Lambda microVMs versus high-concurrency Google Cloud Run container towers",
     tags: ["AWS Lambda", "Google Cloud Run", "Graviton Arm64", "Serverless FinOps", "Cold Starts"],
@@ -293,6 +299,325 @@ resource "aws_vpc_endpoint" "dynamodb" {
         question: "How do I cut AWS Lambda cold starts without paying for Provisioned Concurrency?",
         answer:
           "Switch to Arm64, trim bundle size with esbuild/tree-shaking, avoid unnecessary VPC attachments unless accessing RDS/ElastiCache, and use SnapStart (Java, Python, .NET) where supported.",
+      },
+    ],
+  },
+  {
+    slug: "llm-prompt-caching-prefix-invalidation-guide",
+    title: "LLM Prompt Caching & Prefix Invalidation: How One Timestamp Costs You +25% More",
+    shortTitle: "LLM Prompt Caching & Prefix Invalidation Guide",
+    description:
+      "Why placing a dynamic timestamp at token 0 breaks Claude 3.7, GPT-4o, and Gemini KV prefix caches — plus canonical ordering and break-even math.",
+    category: "AI Infrastructure",
+    publishedAt: "2026-11-18",
+    updatedAt: "2026-12-08",
+    readTimeMin: 5,
+    heroImage: "/images/blog/prompt-caching-prefix.svg",
+    heroAlt: "Architecture diagram comparing stable-first LLM prompt prefix ordering with a cache-busting timestamp at token position 0",
+    tags: ["Prompt Caching", "Claude 3.7", "GPT-4o", "KV Prefix", "LLM FinOps"],
+    simulatorSlug: "prompt-caching-prefix",
+    simulatorTitle: "Live Simulator: LLM Prompt Caching & Prefix Invalidation",
+    simulatorCaption:
+      "Switch between Claude 3.7, GPT-4o, and Gemini 2.5 Pro, then inject a dynamic timestamp at token 0 to watch cache hit rates collapse and $/1M input spike.",
+    pairedToolSlug: "prompt-caching-calculator",
+    pairedToolTitle: "Prompt Caching Break-Even Calculator",
+    pairedToolSubtitle:
+      "Model exact monthly savings, cache-write surcharges, TTL expiry windows, and break-even hit rates across 7 LLM providers.",
+    secondaryLink: {
+      href: "/tools/gpt-4o-vs-claude-3-7-sonnet-cost",
+      label: "Compare GPT-4o vs. Claude 3.7 Caching Crossover →",
+    },
+    takeaways: [
+      "LLM prompt caching hashes exact token prefixes starting from index 0: a single changing token (timestamp, UUID, or user ID) at the top invalidates 100% of downstream cached tokens.",
+      "Anthropic Claude charges a +25% cache-write surcharge ($3.75/1M on Claude 3.7 Sonnet) in exchange for a 90% read discount ($0.30/1M) — meaning a busted cache costs 25% more than not caching at all.",
+      "Structure every agent prompt in strictly decreasing stability order: static tool JSON schemas → system prompt → shared codebase/document context → dynamic per-request variables at the very end.",
+      "Above a 15:1 input-to-output ratio with 80%+ cache hits, Claude 3.7 Sonnet's $0.30/1M cached read price undercuts GPT-4o's $1.25/1M cached read rate despite higher uncached output pricing.",
+    ],
+    sections: [
+      {
+        id: "how-kv-prefix-hashing-works",
+        heading: "1. How Inference Engines Match Cached KV Prefixes",
+        paragraphs: [
+          "During the prefill phase of an LLM call, the GPU computes Key and Value attention tensors for every input token across all Transformer layers. Prompt caching stores those computed KV blocks in high-speed HBM or host DRAM keyed by the exact sequence of tokens from position `0` up to a cache breakpoint.",
+          "Because Transformer attention is causal (token `i` attends to tokens `0..i-1`), modifying even one token at index `0` changes the mathematical attention state of every single token that follows it. That is why prepending `Current time: 2026-12-08T10:15:02Z` or `Request-ID: req_84a9` to a system prompt silently drops your cache hit rate to **0%**.",
+        ],
+        table: {
+          headers: ["Provider / Model", "Base Input", "Cache Write", "Cache Read", "Min Prefix / TTL"],
+          rows: [
+            ["Anthropic Claude 3.7 Sonnet", "$3.00 / 1M", "$3.75 / 1M (1.25×)", "$0.30 / 1M (0.10×)", "1,024 tok · 5m (sliding)"],
+            ["OpenAI GPT-4o", "$2.50 / 1M", "$2.50 / 1M (1.00×)", "$1.25 / 1M (0.50×)", "1,024 tok · 5–10m auto"],
+            ["Google Gemini 2.5 Pro", "$1.25 / 1M", "Storage/hr or implicit", "$0.31 / 1M (0.25×)", "2,048 tok · configurable"],
+            ["DeepSeek V3 / R1", "$0.27–$0.55 / 1M", "Base rate (1.00×)", "75–90% discount", "Automatic prefix match"],
+          ],
+        },
+      },
+      {
+        id: "write-surcharge-breakeven",
+        heading: "2. The Write-Surcharge Break-Even Formula",
+        paragraphs: [
+          "On OpenAI and DeepSeek, caching is automatic with zero write surcharge—so you can never lose money on a cache miss. On Anthropic Claude, however, every cache write pays a **+25% surcharge** (`1.25×` base input) while every subsequent read inside the 5-minute TTL pays `0.10×` (and refreshes the 5-minute timer).",
+          "With `1` write followed by `R` reads, your effective multiplier is `(1.25 + 0.10 × R) / (1 + R)`. At `R = 0` (every request misses), you pay **1.25×** (+25% penalty). At `R = 1` (just one cache hit before TTL expiry), effective cost drops to **0.675×** (32.5% savings). At `R = 20`, effective cost plunges to **0.155×** (84.5% savings).",
+        ],
+        callout: {
+          title: "Production Rule for Low-Traffic Endpoints",
+          body: "Only enable explicit Anthropic cache breakpoints when your endpoint averages at least 1 request every 3–4 minutes per shared prefix key. For sparse cron jobs running once an hour, omit `cache_control` or you will pay the +25% write surcharge with zero reads.",
+        },
+      },
+      {
+        id: "canonical-prompt-layout",
+        heading: "3. Canonical Stable-First Prompt Layout (Production Pattern)",
+        paragraphs: [
+          "Audit your prompt builder and enforce a strict invariant: static content first, volatile per-request metadata last. Sort JSON keys deterministically when serializing tool schemas so multi-worker deployments produce identical token sequences.",
+        ],
+        code: {
+          label: "prompt-builder.ts — Stable-First Anthropic Cache Breakpoint Pattern",
+          language: "typescript",
+          snippet: `const messages = [
+  {
+    role: "system",
+    content: [
+      {
+        type: "text",
+        text: STATIC_SYSTEM_INSTRUCTIONS + CANONICAL_TOOL_DOCS, // 12,000 stable tokens
+        cache_control: { type: "ephemeral" }, // ← Breakpoint right before dynamic data
+      },
+    ],
+  },
+  {
+    role: "user",
+    // Keep volatile timestamps, tenant IDs, and fresh RAG chunks strictly AFTER the breakpoint
+    content: \`[utc=\${new Date().toISOString()} tenant=\${tenantId}]\\n\${userQuery}\`,
+  },
+];`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "Does prompt caching also reduce Time-To-First-Token (TTFT) latency?",
+        answer:
+          "Yes. Skipping prefill computation on a 20,000–50,000 token prefix typically cuts TTFT by 50–80%, turning a 3-second prefill pause into a ~500ms response start.",
+      },
+      {
+        question: "Why did my cache hit rate drop after deploying a minor tool schema tweak?",
+        answer:
+          "Because tool definitions sit at the beginning of the prompt, editing even one parameter description changes the prefix hash for all subsequent tokens. Group tool changes into planned releases rather than dynamically injecting per-user tool lists.",
+      },
+    ],
+  },
+  {
+    slug: "karpenter-vs-cluster-autoscaler-eks-bin-packing",
+    title: "Karpenter vs. Cluster Autoscaler on AWS EKS: Quantifying DaemonSet Tax & Spot Savings",
+    shortTitle: "Karpenter vs. Cluster Autoscaler EKS Guide",
+    description:
+      "How Karpenter cuts AWS EKS compute bills by 35–70% via heterogeneous EC2 bin-packing, lower DaemonSet overhead, and safe Spot consolidation.",
+    category: "Kubernetes FinOps",
+    publishedAt: "2026-11-29",
+    updatedAt: "2026-12-09",
+    readTimeMin: 5,
+    heroImage: "/images/blog/karpenter-vs-ca.svg",
+    heroAlt: "Side-by-side Kubernetes bin-packing diagram comparing fragmented Cluster Autoscaler nodes against right-sized Karpenter nodes",
+    tags: ["Kubernetes", "Karpenter", "AWS EKS", "Cluster Autoscaler", "Spot Instances"],
+    simulatorSlug: "k8s-autoscaling",
+    simulatorTitle: "Live Simulator: Karpenter vs. Cluster Autoscaler",
+    simulatorCaption:
+      "Trigger a +24 Pod Spike and then a Traffic Drop to race Karpenter's 35s EC2 Fleet provisioning and consolidation against Cluster Autoscaler's fixed ASGs.",
+    pairedToolSlug: "k8s-karpenter-bin-packing-simulator",
+    pairedToolTitle: "Karpenter vs. Cluster Autoscaler Cost Simulator",
+    pairedToolSubtitle:
+      "Model your exact pod CPU/RAM requests, DaemonSet overhead, Graviton mix, and Spot discount to calculate monthly EKS savings.",
+    secondaryLink: {
+      href: "/tools/k8s-node-bin-packing",
+      label: "Open K8s Node Bin-Packing Calculator →",
+    },
+    takeaways: [
+      "Cluster Autoscaler scales homogeneous AWS Auto Scaling Groups, stranding 30–50% of CPU or RAM whenever pods have mixed CPU-to-memory ratios.",
+      "Every extra worker node duplicates kube-reserved overhead plus observability/CNI DaemonSets (~0.5 vCPU and 1.5 GiB RAM per node) — packing pods onto fewer larger nodes slashes that tax.",
+      "Karpenter calls the EC2 Fleet API directly (30–50s pod startup vs. 2–4 min on ASGs) and continuously consolidates underutilized nodes without waiting on Cluster Autoscaler's 10-minute cooldown.",
+      "Always pair `WhenEmptyOrUnderutilized` consolidation with explicit `disruption.budgets` and 15+ diversified Spot instance types so traffic drops never cause cascading pod evictions.",
+    ],
+    sections: [
+      {
+        id: "the-fragmentation-and-daemonset-tax",
+        heading: "1. The Two Hidden Taxes in Fixed EKS Node Groups",
+        paragraphs: [
+          "When platform teams audit an AWS EKS bill, total EC2 spend is almost always 35–55% higher than the raw sum of container CPU and memory requests. Two structural mechanisms drive that gap: **2D bin-packing fragmentation** and the **per-node DaemonSet tax**.",
+          "If your cluster runs a uniform `m6i.xlarge` node group (1:4 vCPU-to-GiB ratio), compute-heavy Go/Rust services (1:2 ratio) fill CPU first and strand 50% of RAM, while memory-heavy JVM or caching workers (1:8 ratio) fill RAM first and strand 50% of CPU. Meanwhile, every single node runs `kubelet`, `aws-node`, Fluent Bit, and Datadog/Prometheus agents before a single business pod schedules.",
+        ],
+        table: {
+          headers: ["Cluster Setup (120 Mixed Pods)", "Nodes Needed", "DaemonSet Overhead", "Avg Node Util", "Monthly EC2 Spend"],
+          rows: [
+            ["Cluster Autoscaler (m6i.2xlarge)", "18 nodes", "9.0 vCPU / 27 GiB", "58%", "~$5,050 / mo"],
+            ["Karpenter On-Demand (c7g + r7g)", "7 nodes", "3.5 vCPU / 10.5 GiB", "86%", "~$3,180 / mo (-37%)"],
+            ["Karpenter Spot + OD Fallback", "7 nodes", "3.5 vCPU / 10.5 GiB", "86%", "~$1,490 / mo (-70%)"],
+          ],
+        },
+      },
+      {
+        id: "consolidation-and-spot-safety",
+        heading: "2. Safe Consolidation & Spot Diversification in Production",
+        paragraphs: [
+          "Cluster Autoscaler only removes a node when utilization stays below 50% for 10 consecutive minutes—and it cannot replace a half-empty `m6i.4xlarge` with a smaller `m6i.2xlarge`. Karpenter continuously evaluates whether pending or running pods fit on cheaper or fewer nodes, draining and replacing instances automatically while honoring Kubernetes `PodDisruptionBudget` rules.",
+          "For Spot reliability, never pin a NodePool to 1–2 instance types. Allowing Karpenter to select across `c6i`, `c7i`, `c7g`, `m6i`, `m7g`, and `r7g` families from `large` through `8xlarge` gives AWS EC2 Fleet dozens of independent capacity pools, reducing Spot interruption risk dramatically.",
+        ],
+        callout: {
+          title: "Do Not Consolidate Stateful Workloads Aggressively",
+          body: "Create two Karpenter NodePools: one for stateless APIs (`consolidationPolicy: WhenEmptyOrUnderutilized`) and a second for databases, queues, or long-running batch jobs (`consolidationPolicy: WhenEmpty`, On-Demand only).",
+        },
+      },
+      {
+        id: "production-nodepool-yaml",
+        heading: "3. Production-Ready Karpenter NodePool Manifest",
+        paragraphs: [
+          "Below is a battle-tested Karpenter v1 `NodePool` configuration combining diversified Graviton/x86 Spot capacity with a 10% disruption budget guardrail:",
+        ],
+        code: {
+          label: "karpenter-nodepool.yaml — Diversified Spot + Safe Consolidation Budget",
+          language: "yaml",
+          snippet: `apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: stateless-general
+spec:
+  template:
+    spec:
+      requirements:
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: ["spot", "on-demand"]
+        - key: karpenter.k8s.aws/instance-category
+          operator: In
+          values: ["c", "m", "r"]
+        - key: karpenter.k8s.aws/instance-generation
+          operator: Gt
+          values: ["5"]
+      nodeClassRef:
+        group: karpenter.k8s.aws
+        kind: EC2NodeClass
+        name: default
+  disruption:
+    consolidationPolicy: WhenEmptyOrUnderutilized
+    consolidateAfter: 45s
+    budgets:
+      - nodes: "10%"`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "Should I run Karpenter controller pods on Karpenter-managed nodes?",
+        answer:
+          "No. Always run the Karpenter controller itself on a tiny 2-node EKS Managed Node Group or AWS Fargate profile so a cluster scale-down or Spot interruption can never evict the autoscaler.",
+      },
+      {
+        question: "Does Karpenter work with Horizontal Pod Autoscaler (HPA)?",
+        answer:
+          "Yes—they complement each other. HPA scales pod replica counts based on CPU, memory, or custom RPS metrics, and Karpenter immediately provisions right-sized EC2 nodes for the newly unschedulable pods.",
+      },
+    ],
+  },
+  {
+    slug: "eliminate-aws-cross-az-networking-tax-kubernetes",
+    title: "Eliminating the Hidden $0.02/GB AWS Cross-AZ Networking Tax in Kubernetes",
+    shortTitle: "Eliminating AWS Cross-AZ Networking Tax",
+    description:
+      "Why 3-AZ Round Robin silently taxes 66.7% of internal AWS traffic at $0.02/GB — and how Kubernetes PreferClose cuts cross-AZ spend to $0.",
+    category: "AWS FinOps",
+    publishedAt: "2026-12-06",
+    updatedAt: "2026-12-10",
+    readTimeMin: 4,
+    heroImage: "/images/blog/multi-az-cross-az-tax.svg",
+    heroAlt: "3-Availability-Zone AWS network diagram comparing 66.7 percent cross-AZ Round Robin transfer against local AZ-aware routing",
+    tags: ["AWS Networking", "Cross-AZ Tax", "Kubernetes", "Load Balancing", "Topology Aware Routing"],
+    simulatorSlug: "multi-az-load-balancing",
+    simulatorTitle: "Live Simulator: Multi-AZ Load Balancing & Cross-AZ Tax",
+    simulatorCaption:
+      "Switch from Round Robin to AZ-Aware routing, crash a backend server to watch automatic failover, and track the live $/mo cross-AZ transfer meter.",
+    pairedToolSlug: "cloud-egress-cost-calculator",
+    pairedToolTitle: "Multi-Cloud Egress & Networking Cost Calculator",
+    pairedToolSubtitle:
+      "Model monthly AWS, GCP, and Azure data transfer tiers alongside zero-egress alternatives with CSV export.",
+    secondaryLink: {
+      href: "/simulators/rate-limiter-retry-storm",
+      label: "Try the API Rate Limiter & Retry Storm Simulator →",
+    },
+    takeaways: [
+      "In a 3-AZ AWS cluster, default Round Robin routing sends 66.7% (2 out of 3) of internal RPC, Kafka, Redis, and service-to-service packets across Availability Zone boundaries.",
+      "AWS bills inter-AZ traffic at $0.01/GB outbound plus $0.01/GB inbound ($0.02/GB round-trip) — turning 100 TB/month of internal microservice traffic into ~$1,365/month in silent transfer fees.",
+      "Enabling Kubernetes `trafficDistribution: PreferClose` (or Envoy/Istio locality-weighted routing) keeps requests inside the local AZ at $0.00/GB while still failing over automatically during an AZ outage.",
+      "Always pair AZ-aware routing with `topologySpreadConstraints` so every Availability Zone maintains balanced pod capacity and never overloads a single zone.",
+    ],
+    sections: [
+      {
+        id: "the-66-percent-math",
+        heading: "1. The 66.7% Math Behind AWS DataTransfer-Regional-Bytes",
+        paragraphs: [
+          "High-availability AWS architectures spread worker nodes evenly across three Availability Zones (`us-east-1a`, `us-east-1b`, `us-east-1c`). By default, `kube-proxy` and standard Round Robin load balancers treat every healthy pod endpoint in the cluster identically—regardless of which zone the caller lives in.",
+          "With uniform Round Robin across 3 zones, only **1/3 (33.3%)** of requests land on a local pod in the same AZ. The remaining **2/3 (66.7%)** cross an AZ boundary, triggering AWS's `$0.01/GB` out + `$0.01/GB` in (`$0.02/GB` total) regional data transfer line item (`USE1-DataTransfer-Regional-Bytes`) plus ~1–2ms of extra network RTT.",
+        ],
+        table: {
+          headers: ["Monthly Internal Cluster Traffic", "Round Robin (66.7% Cross-AZ)", "AZ-Aware (PreferClose)", "Annual Savings"],
+          rows: [
+            ["25 TB / mo", "~$341 / mo", "$0 / mo", "$4,096 / yr"],
+            ["100 TB / mo", "~$1,365 / mo", "$0 / mo", "$16,384 / yr"],
+            ["500 TB / mo (Kafka / Mesh)", "~$6,827 / mo", "$0 / mo", "$81,920 / yr"],
+          ],
+        },
+      },
+      {
+        id: "alb-vs-nlb-vs-pod-traffic",
+        heading: "2. Which AWS Traffic Paths Actually Trigger Cross-AZ Charges?",
+        paragraphs: [
+          "Not every hop in AWS is billed identically. **Application Load Balancers (ALBs)** waive cross-AZ data transfer fees between the ALB nodes and EC2/EKS targets—even with cross-zone load balancing enabled. However, **Network Load Balancers (NLBs)** with cross-zone enabled, **pod-to-pod microservice calls**, **Kafka/Elasticsearch replication**, **Redis/ElastiCache reads**, and **shared NAT Gateways** all incur the full `$0.02/GB` cross-AZ tax.",
+          "If your Cost Explorer shows `DataTransfer-Regional-Bytes` exceeding 10–15% of your EC2 compute bill, chatty internal services, Kafka consumers reading from remote-AZ brokers, or a single shared NAT Gateway are almost always the culprits.",
+        ],
+        callout: {
+          title: "Quick Kafka & Redis Win",
+          body: "In Apache Kafka (2.4+), set `client.rack` on consumers to match the node's AZ (`topology.kubernetes.io/zone`) and enable `RackAwareReplicaSelector` so consumers read from local-AZ followers instead of crossing zones for every message.",
+        },
+      },
+      {
+        id: "kubernetes-prefer-close-yaml",
+        heading: "3. Enabling Topology-Aware Routing in Kubernetes",
+        paragraphs: [
+          "Modern Kubernetes (1.31+) replaces legacy topology annotations with the clean `trafficDistribution: PreferClose` field on Service specs. Combine it with `topologySpreadConstraints` on your Deployment so every zone has enough local replicas to absorb traffic without skew:",
+        ],
+        code: {
+          label: "service-prefer-close.yaml — Zero-Cross-AZ Kubernetes Service + Spread",
+          language: "yaml",
+          snippet: `apiVersion: v1
+kind: Service
+metadata:
+  name: orders-api
+spec:
+  selector:
+    app: orders-api
+  trafficDistribution: PreferClose # Keeps traffic in-AZ; auto-spills on outage
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+# Pair on Deployment spec.template.spec:
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: topology.kubernetes.io/zone
+    whenUnsatisfiable: ScheduleAnyway
+    labelSelector:
+      matchLabels:
+        app: orders-api`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "What happens if all pods in one Availability Zone crash when PreferClose is enabled?",
+        answer:
+          "Kubernetes EndpointSlice controllers immediately detect that the local zone has zero healthy endpoints and route traffic to healthy pods in surviving Availability Zones automatically—preserving multi-AZ resilience.",
+      },
+      {
+        question: "Should I disable cross-zone load balancing on an AWS NLB?",
+        answer:
+          "Only if your backend targets are evenly distributed across all enabled AZs and have headroom to handle zonal traffic spikes. If one AZ has significantly fewer targets, disabling cross-zone load balancing can create uneven CPU hot spots.",
       },
     ],
   },

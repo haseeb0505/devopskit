@@ -7,14 +7,13 @@ import {
   weightsGiB,
   buildQuantizationTable,
 } from "@/lib/calculators/vllmHardware";
-import { siteConfig } from "@/config/site";
+import { generatePageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "LLM VRAM Requirements Directory (2026)",
-  description:
-    "Compare exact VRAM requirements, FP16/FP8/INT4/GGUF Q4 sizes, tokens/sec, and cloud GPU costs across 12 open-weight LLMs (Qwen3, Llama 4, DeepSeek R1, Gemma 3) and 8 GPUs.",
-  alternates: { canonical: `${siteConfig.url}/vram` },
-};
+export const metadata: Metadata = generatePageMetadata(
+  "LLM VRAM Requirements Directory (2026)",
+  "Compare exact FP16, FP8, AWQ INT4, and GGUF Q4 VRAM requirements, tokens/sec, and cloud GPU costs across 12 open-weight LLMs and 8 GPUs.",
+  "/vram"
+);
 
 export default function VramDirectoryPage() {
   return (
@@ -140,6 +139,38 @@ export default function VramDirectoryPage() {
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-5 text-xs text-slate-600">
+          <p>
+            <strong className="text-slate-900">Hardware &amp; Inference References:</strong>{" "}
+            <a
+              href="https://docs.vllm.ai/en/latest/configuration/optimization.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:underline"
+            >
+              vLLM Optimization &amp; KV Cache Docs
+            </a>{" "}
+            &middot;{" "}
+            <a
+              href="https://www.nvidia.com/en-us/data-center/h200/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:underline"
+            >
+              NVIDIA H200 Data Center GPUs
+            </a>{" "}
+            &middot;{" "}
+            <a
+              href="https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:underline"
+            >
+              AMD Instinct MI300X Specs
+            </a>
+          </p>
         </section>
       </div>
     </div>

@@ -32,7 +32,8 @@ export default function JsonPayloadSizePage() {
     "JSON Payload Size Calculator",
     "Calculate JSON byte weight, minification savings, and token impact.",
     "json-payload-size-calculator",
-    faqs
+    faqs,
+    { includeDataset: false }
   );
 
   return (
@@ -65,7 +66,7 @@ export default function JsonPayloadSizePage() {
               </p>
             </div>
             <span className="mt-2 sm:mt-0 inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 self-start sm:self-auto">
-              ✓ Verified March 2026
+              ✓ Verified Dec 2026
             </span>
           </div>
 
@@ -159,17 +160,81 @@ export default function JsonPayloadSizePage() {
             </table>
           </div>
         </div>
-        <div>
-          <h2 className="text-2xl font-bold text-slate-900 mb-3">
-            Payload Weight in Microservices and AI Function Calling
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold text-slate-900">
+            Payload Weight in Microservices, Egress Bills &amp; AI Function Calling
           </h2>
           <p>
-            In distributed microservice architectures and modern AI agent tool
-            calling, JSON is the default serialization protocol. However,
-            transmitting verbose JSON objects across network boundaries incurs
-            both bandwidth egress costs and substantial token consumption when
-            passed into foundation model context windows.
+            In distributed microservice architectures and AI agent tool-calling
+            pipelines, JSON is the universal wire format. However, unminified or
+            overly verbose JSON objects create two compounding costs: cloud
+            network egress charges ($0.08–$0.12/GB at hyperscaler rates) and
+            LLM context window token consumption when tool responses are fed
+            directly back into an agent loop.
           </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1.5">
+              <h3 className="font-bold text-slate-900 text-sm">Cutting LLM Tool-Output Token Spend</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Pretty-printed indentation and redundant null fields waste 20–40% of
+                context tokens before the model even reads the data. Always strip
+                unused keys, omit null values, and serialize tool outputs with{" "}
+                <code>JSON.stringify(obj)</code> before appending them to an LLM
+                conversation history.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1.5">
+              <h3 className="font-bold text-slate-900 text-sm">Wire Compression vs. Tokenization</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Enabling HTTP Gzip or Brotli at your CDN/API gateway slashes wire
+                transfer bytes by 65–80% for repetitive JSON arrays, cutting mobile
+                latency and cloud egress bills. Remember that LLM providers bill on
+                uncompressed UTF-8 text tokens after decompression—so schema
+                trimming is essential for AI endpoints.
+              </p>
+            </div>
+          </div>
+
+          <h3 className="text-lg font-bold text-slate-900 pt-2">
+            Worked Example: Cloud Egress &amp; LLM Token Impact at 10M Responses/Month
+          </h3>
+          <p>
+            Consider an e-commerce catalog endpoint returning a <strong>24 KB formatted JSON</strong> response
+            (containing 25 items with nested metadata, null attributes, and 2-space indentation) served{" "}
+            <strong>10 million times per month</strong> from AWS (<code>$0.09/GB</code> internet egress):
+          </p>
+          <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
+            <li>
+              <strong>Unoptimized pretty JSON (no Gzip):</strong> <code>24 KB × 10M = 240 GB/mo</code>, costing{" "}
+              <code>~$21.60/mo</code> per endpoint in raw egress—and <code>~6,500 LLM tokens</code> if passed
+              directly into an AI shopping assistant.
+            </li>
+            <li>
+              <strong>Minified + null-stripped JSON (11 KB raw):</strong> Removing indentation and empty fields cuts
+              uncompressed size by 54%, immediately dropping LLM tool-call input consumption from{" "}
+              <code>~6,500</code> to <code>~2,950 tokens</code> per turn.
+            </li>
+            <li>
+              <strong>Minified + Brotli/Gzip over HTTP/2 (~2.8 KB wire):</strong> Compressing the trimmed payload
+              slashes monthly wire transfer from <code>240 GB</code> down to <code>28 GB</code> (88% egress
+              reduction) and keeps the response inside a single TCP initial congestion window (IW10) for faster mobile
+              first-paint times.
+            </li>
+          </ul>
+          <h3 className="text-base font-bold text-slate-900 pt-1">
+            Practical JSON Optimization Checklist
+          </h3>
+          <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
+            <li>
+              <strong>Watch Base64 bloat:</strong> Embedding binary thumbnails or PDFs as Base64 strings inside JSON
+              inflates byte size by 33% and breaks Gzip compression ratios. Return signed object-storage URLs instead.
+            </li>
+            <li>
+              <strong>Avoid repeating long field names in large arrays:</strong> For high-frequency telemetry or time
+              series, switching from an array of objects to columnar arrays (<code>&#123; &quot;ts&quot;: [...], &quot;val&quot;: [...] &#125;</code>)
+              or Protocol Buffers / NDJSON cuts both parsing CPU and wire size dramatically.
+            </li>
+          </ul>
         </div>
 
         <div>

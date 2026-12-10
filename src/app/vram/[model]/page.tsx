@@ -29,7 +29,7 @@ export async function generateMetadata({
   const fp8 = weightsGiB(model.parametersB, "fp8").toFixed(0);
   const fp16 = weightsGiB(model.parametersB, "fp16").toFixed(0);
   const title = `${model.shortName} VRAM & GPU Guide (2026)`;
-  const description = `How much VRAM does ${model.name} need? Exact memory table: ~${int4} GB (4-bit), ~${fp8} GB (FP8), ~${fp16} GB (FP16) plus KV cache, tokens/sec, and cloud GPU sizing across RTX 5090, H100, H200, B200, and MI300X.`;
+  const description = `${model.shortName} VRAM requirements: ~${int4} GB (4-bit), ~${fp8} GB (FP8), ~${fp16} GB (FP16) plus KV cache, tok/s, and cloud GPU sizing for RTX 5090, H100, H200, and B200.`;
   const url = `${siteConfig.url}/vram/${model.id}`;
   const ogImage = `${siteConfig.url}/og-default.jpg`;
 
@@ -335,6 +335,38 @@ export default async function ModelVramHubPage({
               </Link>
             ))}
           </div>
+        </section>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-5 text-xs text-slate-600">
+          <p>
+            <strong className="text-slate-900">Hardware &amp; Inference References:</strong>{" "}
+            <a
+              href="https://docs.vllm.ai/en/latest/configuration/optimization.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:underline"
+            >
+              vLLM Optimization &amp; KV Cache Docs
+            </a>{" "}
+            &middot;{" "}
+            <a
+              href="https://www.nvidia.com/en-us/data-center/h200/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:underline"
+            >
+              NVIDIA H200 Data Center GPUs
+            </a>{" "}
+            &middot;{" "}
+            <a
+              href="https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:underline"
+            >
+              AMD Instinct MI300X Specs
+            </a>
+          </p>
         </section>
       </div>
     </div>

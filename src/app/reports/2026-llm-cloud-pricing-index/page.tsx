@@ -8,7 +8,7 @@ const url = `${siteConfig.url}/reports/2026-llm-cloud-pricing-index`;
 export const metadata: Metadata = {
   title: "2026 Cloud Egress & LLM Pricing Index",
   description:
-    "Original 2026 FinOps benchmark dataset comparing self-hosted vLLM GPU economics vs frontier APIs, AWS vs GCP vs Azure vs Cloudflare R2 egress (1–100 TB), AWS Lambda Arm64 vs Cloud Run, and hidden AWS NAT/cross-AZ taxes.",
+    "2026 FinOps benchmark dataset comparing self-hosted vLLM GPUs vs LLM APIs, AWS/GCP/Azure vs Cloudflare R2 egress, Lambda Arm64 vs Cloud Run, and NAT fees.",
   alternates: { canonical: url },
   openGraph: {
     type: "article",
@@ -17,6 +17,13 @@ export const metadata: Metadata = {
     description:
       "Verified 2026 cloud & AI infrastructure benchmarks with downloadable CC BY 4.0 JSON dataset and primary vendor source citations.",
     images: [{ url: `${siteConfig.url}/og-default.jpg`, width: 1200, height: 675, alt: "2026 Cloud & LLM Pricing Index" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "2026 Cloud Egress, Serverless & Self-Hosted LLM Pricing Index",
+    description:
+      "Verified 2026 cloud & AI infrastructure benchmarks with downloadable CC BY 4.0 JSON dataset and primary vendor source citations.",
+    images: [`${siteConfig.url}/og-default.jpg`],
   },
 };
 
@@ -138,8 +145,8 @@ export default function PricingIndexReportPage() {
         {/* Key Quotable Stats */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { stat: "10.6×", label: "vLLM cost drop moving from batch=1 ($16.72/1M) to batch=16 ($1.39/1M) on 1× H100" },
-            { stat: "98.8%", label: "Egress bill reduction moving 50 TB/mo from AWS S3 ($4,608) to Cloudflare R2 (~$36)" },
+            { stat: "12.0×", label: "vLLM cost drop moving from batch=1 ($16.72/1M) to batch=16 ($1.39/1M) on 1× H100" },
+            { stat: "100%", label: "Internet egress fee cut moving 50 TB/mo from AWS S3 ($4,395/mo) to Cloudflare R2 ($0 egress)" },
             { stat: "20–30%", label: "Immediate AWS Lambda savings switching from x86_64 to Arm64 Graviton2" },
             { stat: "$1,152/mo", label: "Avoidable NAT Gateway fee on 25 TB/mo S3 traffic fixed by a $0 Gateway Endpoint" },
           ].map((k) => (
@@ -329,9 +336,12 @@ export default function PricingIndexReportPage() {
         <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
           <h2 className="text-base font-bold text-slate-900">Primary Source Rate Cards &amp; Verification Methodology</h2>
           <p className="text-xs text-slate-600 leading-relaxed">
-            Every figure in this benchmark index is derived from public on-demand US-East (`us-east-1` / `us-central1`)
+            Every figure in this benchmark index is derived from public on-demand US-East (
+            <code className="px-1 py-0.5 rounded bg-slate-100 font-mono text-slate-800">us-east-1</code> /{" "}
+            <code className="px-1 py-0.5 rounded bg-slate-100 font-mono text-slate-800">us-central1</code>)
             pricing schedules published directly by cloud and AI providers, validated programmatically by our CI
-            pricing schema checker (`scripts/validate-pricing.js`).
+            pricing schema checker (
+            <code className="px-1 py-0.5 rounded bg-slate-100 font-mono text-slate-800">scripts/validate-pricing.js</code>).
           </p>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
             {primarySources.map((src) => (

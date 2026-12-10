@@ -65,7 +65,7 @@ export default function CloudSqlStoragePage() {
               </p>
             </div>
             <span className="mt-2 sm:mt-0 inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 self-start sm:self-auto">
-              ✓ Verified March 2026
+              ✓ Verified Dec 2026
             </span>
           </div>
 
@@ -123,19 +123,43 @@ export default function CloudSqlStoragePage() {
           </div>
         </div>
 
-        <div>
-          <h2 className="text-2xl font-bold text-slate-900 mb-3">
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold text-slate-900">
             The One-Way Street of Managed Database Storage
           </h2>
           <p>
             Managed relational database services like AWS RDS for PostgreSQL and
             Google Cloud SQL abstract away manual backups, operating system
             patching, and replication. However, storage management contains a
-            notorious FinOps trap: storage auto-growth is a one-way street. Once a
-            database auto-expands from 100GB to 500GB due to temporary indexing
-            bloat or heavy batch operations, providers will bill for 500GB
-            indefinitely.
+            notorious FinOps trap: storage autoscaling is strictly one-way on
+            block-backed engines. Once a database auto-expands from 100 GB to
+            500 GB during a temporary index rebuild, bulk migration, or vacuum
+            backlog, you will continue paying for 500 GB—doubled to 1,000 GB in
+            Multi-AZ High Availability—until you perform a full logical dump and
+            restore to a smaller instance.
           </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1.5">
+              <h3 className="font-bold text-slate-900 text-sm">WAL Logs &amp; MVCC Table Bloat</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Write-heavy PostgreSQL workloads accumulate dead tuples and
+                Write-Ahead Log (WAL) segments faster than raw row counts suggest.
+                Tuning <code>autovacuum</code> thresholds, monitoring unused
+                indexes, and archiving cold time-series partitions to S3 or Parquet
+                prevents unexpected storage auto-expansion events.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1.5">
+              <h3 className="font-bold text-slate-900 text-sm">Right-Sizing Backup Retention &amp; IOPS</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                On AWS RDS, automated backup storage up to 100% of your provisioned
+                DB size is included at no extra cost, while snapshots beyond that
+                quota bill at $0.095/GB-mo. Audit orphaned manual snapshots monthly
+                and prefer <code>gp3</code> over legacy <code>gp2</code> to decouple
+                baseline IOPS from disk size.
+              </p>
+            </div>
+          </div>
         </div>
 
         <div>

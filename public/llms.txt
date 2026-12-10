@@ -1,17 +1,17 @@
 # DevOpsKit
-> DevOpsKit (https://devopskit.tools) is a free, 100% client-side developer platform providing 18 real-time Cloud FinOps, AI API pricing, and infrastructure calculators. Zero backend, no cookies, no personal data collection, and zero server-side computation.
+> DevOpsKit (https://devopskit.tools) is a free, 100% client-side developer platform providing 18 real-time Cloud FinOps, AI API pricing, and infrastructure calculators plus 8 interactive systems simulators. Zero backend, zero login, and zero server-side input storage.
 
 All calculations execute client-side in the user's browser. Pricing rates are updated regularly against official cloud provider documentation.
 
 ## Calculators & Tools
 
-- [vLLM GPU Sizing & Hardware Profiler](https://devopskit.tools/tools/vllm-gpu-hardware-profiler): Precision VRAM calculator, KV cache sizing, Tensor Parallelism cluster planner, and token throughput estimator for Llama 3.3, DeepSeek R1, and Qwen 2.5 self-hosting.
+- [vLLM GPU Sizing & Hardware Profiler](https://devopskit.tools/tools/vllm-gpu-hardware-profiler): Precision VRAM calculator, KV cache sizing, Tensor Parallelism cluster planner, and token throughput estimator for Llama 3.3, DeepSeek R1, and Qwen3 self-hosting.
 - [AWS NAT Gateway & Egress Trap Cost Auditor](https://devopskit.tools/tools/aws-nat-gateway-cost-auditor): AWS VPC architecture cost auditor calculating data processing fees, S3 and ECR VPC endpoint savings, cross-AZ hairpinning, and fck-nat break-even.
 - [Kubernetes Karpenter vs Cluster Autoscaler Simulator](https://devopskit.tools/tools/k8s-karpenter-bin-packing-simulator): Compare dynamic Karpenter node provisioning against Cluster Autoscaler static node groups, factoring in DaemonSet tax and Spot consolidation savings.
 - [GPT-4o vs Claude 3.7 Sonnet Cost Calculator](https://devopskit.tools/tools/gpt-4o-vs-claude-3-7-sonnet-cost): Side-by-side LLM pricing comparison with prompt caching discount crossover analysis.
 - [DeepSeek R1 vs OpenAI o1 Cost Calculator](https://devopskit.tools/tools/deepseek-r1-vs-openai-o1-cost): Reasoning and thinking token pricing comparison between DeepSeek R1 and OpenAI o1.
 - [AWS Lambda Pricing Calculator](https://devopskit.tools/tools/aws-lambda-pricing-calculator): Standalone AWS Lambda cost estimator for x86_64 and Arm64 (Graviton), GB-second volume tiers, ephemeral /tmp storage, and the always-free tier.
-- [LLM API Cost Calculator](https://devopskit.tools/tools/llm-api-cost-calculator): Interactive token cost calculator comparing OpenAI (GPT-4o, o1, o3-mini), Anthropic (Claude 3.5 Sonnet, Haiku), and Google Gemini (2.5 Flash, 2.5 Pro) across input, cached, and output tokens.
+- [LLM API Cost Calculator](https://devopskit.tools/tools/llm-api-cost-calculator): Interactive token cost calculator comparing OpenAI (GPT-4o, GPT-4.1, o1, o3, o4-mini), Anthropic (Claude Sonnet 4, Claude 3.7 Sonnet, Haiku), DeepSeek (V3, R1), and Google Gemini (2.5 Flash, 2.5 Pro) across input, cached, and output tokens.
 - [Prompt Caching Cost Calculator](https://devopskit.tools/tools/prompt-caching-calculator): Calculate net monthly dollar savings and break-even cache hit rates for Anthropic, OpenAI, and Gemini prompt caching.
 - [RAG Embedding Cost Calculator](https://devopskit.tools/tools/rag-embedding-cost-calculator): Sizing and vector database indexing cost estimator for document embeddings across OpenAI, Cohere, and open-source models.
 - [AI Agent Cost Estimator](https://devopskit.tools/tools/ai-agent-cost-estimator): Model multi-turn tool-calling loops, recursive context growth, and token spend per autonomous agent task.

@@ -11,7 +11,7 @@ const url = `${siteConfig.url}/simulators/llm-kv-cache-batching`;
 export const metadata: Metadata = {
   title: "vLLM Continuous Batching & KV Cache Simulator",
   description:
-    "Interactive vLLM simulator: watch continuous batching vs. static batching fill GPU VRAM blocks, trigger KV cache preemptions, and calculate live cost per 1M output tokens.",
+    "Interactive vLLM simulator: compare continuous vs. static batching, watch GPU VRAM blocks and KV preemptions, and calculate live $/1M output tokens.",
   alternates: { canonical: url },
   openGraph: {
     title: "vLLM Continuous Batching & KV Cache Simulator | DevOpsKit",
@@ -20,6 +20,13 @@ export const metadata: Metadata = {
     url,
     type: "website",
     images: [{ url: `${siteConfig.url}/og-default.jpg`, width: 1200, height: 675, alt: "vLLM Continuous Batching & KV Cache Simulator" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "vLLM Continuous Batching & KV Cache Simulator | DevOpsKit",
+    description:
+      "Visualize PagedAttention KV cache allocation, static batching bubble waste, preemptions, and live $/1M output tokens in your browser.",
+    images: [`${siteConfig.url}/og-default.jpg`],
   },
 };
 

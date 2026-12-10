@@ -4,15 +4,15 @@ import { ChevronRight, Sparkles } from "lucide-react";
 import PromptCachingSimulator from "@/components/simulators/PromptCachingSimulator";
 import EmbedButton from "@/components/tools/EmbedButton";
 import { siteConfig } from "@/config/site";
+import { generatePageMetadata } from "@/lib/seo";
 
 const url = `${siteConfig.url}/simulators/prompt-caching-prefix`;
 
-export const metadata: Metadata = {
-  title: "LLM Prompt Caching & Prefix Bust Simulator",
-  description:
-    "Interactive 3D/2D LLM prompt caching simulator. Compare Claude 3.7 Sonnet, GPT-4o, and Gemini 2.5 Pro prefix cache hit rates, TTL expiration, and how a timestamp at token 0 busts your cache.",
-  alternates: { canonical: url },
-};
+export const metadata: Metadata = generatePageMetadata(
+  "LLM Prompt Caching & Prefix Bust Simulator",
+  "Simulate Claude 3.7, GPT-4o, and Gemini 2.5 Pro prompt caching hit rates, TTL expiry, and how a dynamic timestamp at token 0 busts your prefix cache.",
+  "/simulators/prompt-caching-prefix"
+);
 
 const faqs = [
   {
@@ -94,6 +94,114 @@ export default function PromptCachingSimulatorPage() {
         <PromptCachingSimulator />
 
         <article className="pt-12 border-t border-slate-200 text-slate-700 leading-relaxed space-y-8 text-sm max-w-4xl">
+          <section className="space-y-4">
+            <h2 className="text-xl font-bold text-slate-900">
+              Engineering Prompts for 85%+ KV Prefix Cache Hit Rates
+            </h2>
+            <p>
+              Prompt caching works by persisting prefill KV tensors on the inference provider&apos;s GPU cluster keyed
+              by the exact sequence of tokens from index 0 up to your cache breakpoint. When a subsequent request shares
+              that exact prefix within the TTL window, the model skips prefill computation—cutting both input token
+              cost (50–90%) and Time-To-First-Token (TTFT) latency by up to 80% on long prompts.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                <h3 className="font-bold text-slate-900 text-sm">Canonical Stable-First Ordering</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Always structure prompts in strictly decreasing order of stability: (1) static tool definitions and
+                  JSON schemas, (2) immutable system instructions and few-shot examples, (3) shared document/codebase
+                  context, and finally (4) per-request variables like user IDs, timestamps, and the latest message.
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                <h3 className="font-bold text-slate-900 text-sm">Watch Write Surcharges &amp; TTL Expiry</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Anthropic charges a +25% cache-write surcharge on 5-minute ephemeral caches, while OpenAI caches
+                  automatically above 1,024 tokens with no write fee. If your request interval exceeds the TTL or a
+                  dynamic token busts the prefix, write surcharges can make cached calls cost more than uncached calls.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section className="space-y-4">
+            <h2 className="text-xl font-bold text-slate-900">
+              Provider Prefix Caching Mechanics &amp; Break-Even Math
+            </h2>
+            <p>
+              Each major inference provider implements KV prefix caching with different minimum token thresholds,
+              write multipliers, and eviction windows. Choosing the right cache breakpoint placement requires
+              comparing the write overhead against expected read volume inside a single TTL window:
+            </p>
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="bg-slate-50 border-b border-slate-200">
+                  <tr>
+                    <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">Provider / Model</th>
+                    <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">Min Prefix</th>
+                    <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">Write Fee</th>
+                    <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">Read Discount</th>
+                    <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">Default TTL</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  <tr>
+                    <td className="px-4 py-2.5 font-semibold text-slate-900">Anthropic Claude 3.7 Sonnet</td>
+                    <td className="px-4 py-2.5 font-mono">1,024 tokens</td>
+                    <td className="px-4 py-2.5 font-mono">1.25× (+25%)</td>
+                    <td className="px-4 py-2.5 font-mono">90% off (0.10×)</td>
+                    <td className="px-4 py-2.5 font-mono">5 min (refreshed on hit)</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-2.5 font-semibold text-slate-900">OpenAI GPT-4o / o3</td>
+                    <td className="px-4 py-2.5 font-mono">1,024 tokens</td>
+                    <td className="px-4 py-2.5 font-mono">1.00× (free)</td>
+                    <td className="px-4 py-2.5 font-mono">50% off (0.50×)</td>
+                    <td className="px-4 py-2.5 font-mono">5–10 min (up to 1 hr)</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-2.5 font-semibold text-slate-900">Google Gemini 2.5 Pro</td>
+                    <td className="px-4 py-2.5 font-mono">2,048 tokens</td>
+                    <td className="px-4 py-2.5 font-mono">Storage/hr or implicit</td>
+                    <td className="px-4 py-2.5 font-mono">75% off (0.25×)</td>
+                    <td className="px-4 py-2.5 font-mono">Configurable (explicit)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              <strong>Worked Example:</strong> Suppose an agentic coding assistant sends a 16,000-token prefix
+              (system instructions, 24 MCP tool schemas, and repo architecture summary) to Claude 3.7 Sonnet
+              ($3.00/1M base input) at 60 requests per hour (1 request/minute). Without caching, those 16,000 tokens
+              cost <code>$0.048</code> per call, or <code>$2.88/hr</code>. With a properly stabilized prefix, the
+              first call writes at <code>1.25×</code> (<code>$0.060</code>), and the next 59 calls hit the refreshed
+              5-minute cache at <code>0.10×</code> (<code>$0.0048</code> each), totaling <code>$0.343/hr</code>—an
+              <strong> 88.1% cost reduction</strong>. If a middleware accidentally injects{" "}
+              <code>Current time: 2026-12-10T14:22:01Z</code> at token 0, all 60 calls miss and pay the write
+              surcharge, pushing the hourly bill to <code>$3.60/hr</code> (+25% <em>worse</em> than uncached).
+            </p>
+            <h3 className="text-base font-bold text-slate-900 pt-1">
+              Common Production Cache-Busting Pitfalls
+            </h3>
+            <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
+              <li>
+                <strong>Non-deterministic JSON key ordering:</strong> Serializing tool definitions or retrieved
+                documents from an unordered map/dict changes token boundaries between workers. Sort keys canonically
+                before building the prompt payload.
+              </li>
+              <li>
+                <strong>Dynamic RAG injection before static instructions:</strong> Always place retrieved vector
+                chunks <em>after</em> your cached system prompt and tool definitions unless the document corpus itself
+                is shared across many turns.
+              </li>
+              <li>
+                <strong>Multi-tenant cache thrashing:</strong> Embedding per-user profile fields inside the global
+                system prompt splits your cache across thousands of cold tenant keys. Move user-specific metadata into
+                the final user message block.
+              </li>
+            </ul>
+          </section>
+
           <section className="p-5 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <h2 className="font-bold text-slate-900 text-base">Need exact multi-model break-even math?</h2>

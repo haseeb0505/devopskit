@@ -5,7 +5,7 @@ import { generateToolMetadata, generateStructuredData } from "@/lib/seo";
 
 export const metadata: Metadata = generateToolMetadata(
   "AWS NAT Gateway & Egress Trap Cost Auditor",
-  "Audit hidden AWS NAT Gateway fees, S3 and ECR data processing costs, cross-AZ traffic penalties, and calculate break-even savings for VPC Gateway Endpoints and fck-nat.",
+  "Audit hidden AWS NAT Gateway fees, S3/ECR data processing, and cross-AZ penalties. Calculate savings for free VPC Gateway Endpoints and fck-nat.",
   "aws-nat-gateway-cost-auditor"
 );
 
@@ -89,6 +89,70 @@ export default function NatGatewayPage() {
             </p>
           </div>
         </div>
+
+        <div className="pt-4 border-t border-slate-200 text-xs text-slate-500">
+          <strong className="text-slate-700">Official Pricing &amp; Technical References:</strong>{" "}
+          <a
+            href="https://aws.amazon.com/vpc/pricing/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline"
+          >
+            AWS VPC Pricing (NAT Gateway)
+          </a>{" "}
+          &middot;{" "}
+          <a
+            href="https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline"
+          >
+            AWS Gateway VPC Endpoints Docs
+          </a>{" "}
+          &middot;{" "}
+          <a
+            href="https://fck-nat.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline"
+          >
+            fck-nat Documentation
+          </a>
+        </div>
+        <div className="p-5 bg-white border border-slate-200 rounded-xl space-y-3">
+          <h3 className="font-bold text-slate-900 text-base">Remediation Playbook: Gateway Endpoints vs. fck-nat</h3>
+          <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-600">
+            <li>
+              <strong className="text-slate-900">Step 1 — Add S3 &amp; DynamoDB Gateway Endpoints ($0/mo):</strong>{" "}
+              Zero downtime, zero hourly fees, and zero per-GB charges. Immediately eliminates NAT processing fees on
+              S3 backups, Athena/Spark reads, and ECR container image layers (which are served from S3).
+            </li>
+            <li>
+              <strong className="text-slate-900">Step 2 — Check Interface Endpoint Break-Even:</strong>{" "}
+              Unlike Gateway Endpoints, AWS PrivateLink Interface Endpoints (Secrets Manager, CloudWatch, SQS) cost
+              ~$7.20/AZ/mo plus $0.01/GB—so they only save money over NAT Gateway ($0.045/GB) once a service exceeds
+              ~206 GB/mo per AZ.
+            </li>
+            <li>
+              <strong className="text-slate-900">Step 3 — Evaluate fck-nat for Heavy Third-Party Egress:</strong>{" "}
+              If your private subnets send terabytes per month to external SaaS APIs (OpenAI, Datadog, Stripe), a
+              Graviton <code>fck-nat</code> Auto Scaling Group (~$3.50/AZ/mo) removes the $0.045/GB processing tax while
+              retaining standard AWS internet egress pricing.
+            </li>
+          </ul>
+        </div>
+
+        <section className="space-y-4">
+          <h2 className="text-xl font-bold text-slate-900">Frequently Asked Questions</h2>
+          <div className="space-y-3">
+            {faqs.map((faq) => (
+              <div key={faq.question} className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <h3 className="font-semibold text-slate-900 text-sm mb-1.5">{faq.question}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{faq.answer}</p>
+              </div>
+            ))}
+          </div>
+        </section>
       </article>
     </ToolShell>
   );

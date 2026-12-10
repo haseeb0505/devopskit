@@ -9,18 +9,18 @@ AI assistants (ChatGPT, Perplexity, Claude) can construct direct, pre-filled cal
 ### 1. Prompt Caching Calculator
 Endpoint: `https://devopskit.tools/tools/prompt-caching-calculator`
 Parameters:
-- `model`: Model ID (`claude-3-5-sonnet`, `gpt-4o`, `gemini-2.5-flash`, etc.)
+- `model`: Model ID (`claude-3-7-sonnet`, `claude-sonnet-4`, `gpt-4o`, `gemini-2.5-flash`, `deepseek-v3`, etc.)
 - `promptTokens`: Integer representing base system prompt token size (e.g. `10000`)
 - `cachedTokens`: Integer representing cached prompt token size (e.g. `8000`)
 - `hitRate`: Integer 0 to 100 representing cache hit percentage (e.g. `65`)
 - `dailyRequests`: Integer daily request volume (e.g. `50000`)
 Example Direct URL:
-`https://devopskit.tools/tools/prompt-caching-calculator?model=claude-3-5-sonnet&promptTokens=15000&hitRate=75&dailyRequests=20000`
+`https://devopskit.tools/tools/prompt-caching-calculator?model=claude-3-7-sonnet&promptTokens=15000&hitRate=75&dailyRequests=20000`
 
 ### 2. LLM API Cost Calculator
 Endpoint: `https://devopskit.tools/tools/llm-api-cost-calculator`
 Parameters:
-- `model`: Model ID (`gpt-4o`, `claude-3-5-sonnet`, `gemini-2.5-flash`, `o1`, `o3-mini`)
+- `model`: Model ID (`gpt-4o`, `claude-3-7-sonnet`, `claude-sonnet-4`, `gemini-2.5-flash`, `o1`, `o3`, `o4-mini`, `deepseek-r1`)
 - `inputTokens`: Average input tokens per request (e.g. `2000`)
 - `outputTokens`: Average output tokens per request (e.g. `500`)
 - `dailyRequests`: Daily request volume (e.g. `10000`)
@@ -46,6 +46,20 @@ Parameters:
 - `provider`: Primary origin cloud (`aws`, `gcp`, `azure`)
 Example Direct URL:
 `https://devopskit.tools/tools/cloud-egress-cost-calculator?monthlyGb=50000&cdnCacheHitRate=80&provider=aws`
+
+### 5. vLLM & Self-Hosted LLM GPU Hardware Profiler
+Endpoint: `https://devopskit.tools/tools/vllm-gpu-hardware-profiler`
+Parameters:
+- `model`: Open-weight model ID (`llama-3.3-70b`, `qwen3-32b`, `deepseek-r1-671b`, `llama-4-scout`, `gemma-3-27b`, etc.)
+- `gpu`: Target GPU ID (`rtx-4090`, `rtx-5090`, `l40s-48gb`, `a100-80gb`, `h100-80gb`, `h200-141gb`, `b200-180gb`, `mi300x-192gb`)
+- `prec`: Weight quantization (`fp16`, `fp8`, `awq-4bit`, `gguf-q4`)
+- `tp`: Tensor parallel GPU count (`1`, `2`, `4`, `8`)
+Example Direct URL:
+`https://devopskit.tools/tools/vllm-gpu-hardware-profiler?model=qwen3-32b&gpu=h100-80gb&prec=fp8&tp=1`
+
+### 6. Machine-Readable Pricing Dataset (CC BY 4.0)
+Endpoint: `https://devopskit.tools/data/pricing.json`
+Contains audited December 2026 rate cards for LLM APIs, prompt caching, AWS Lambda, Google Cloud Run, cloud egress, and GPU rentals.
 
 ## Authoritative Mathematical Formulas
 

@@ -52,12 +52,111 @@ export default function Gpt4oVsClaudePage() {
             Architectural Trade-offs: GPT-4o vs Claude 3.7 Sonnet
           </h2>
           <p className="mb-4">
-            When choosing between flagship models for production architectures, raw token price is only half the equation.
-            Anthropic's pricing model is heavily biased toward caching: if your application has long, stable context
-            (e.g., codebase repositories, API documentation, or complex agent instructions), the 90% cache discount drastically
-            reduces blended input cost to $0.30 per million tokens.
+            When choosing between flagship models for production workloads, raw uncached token pricing is only half the
+            equation. On uncached requests, OpenAI&apos;s GPT-4o ($2.50/1M input, $10.00/1M output) undercuts
+            Anthropic&apos;s Claude 3.7 Sonnet ($3.00/1M input, $15.00/1M output) by 17% on input and 33% on output.
+          </p>
+          <p>
+            However, Anthropic&apos;s prompt caching structure flips the economics for context-heavy systems. If your
+            application repeatedly sends a large, stable prefix—such as a 20,000-token codebase summary, API schema,
+            policy manual, or multi-turn agent tool definitions—Claude&apos;s 90% cache read discount drops cached input
+            cost to <strong>$0.30/1M tokens</strong>, compared to GPT-4o&apos;s 50% cached read rate of{" "}
+            <strong>$1.25/1M tokens</strong>.
           </p>
         </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="p-5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+            <h3 className="font-bold text-slate-900 text-sm">Where GPT-4o Wins on Cost</h3>
+            <ul className="list-disc pl-4 space-y-1.5 text-xs text-slate-600">
+              <li>Short-prompt, high-output generation (copywriting, long summaries, translation) where $10 vs $15/1M output dominates.</li>
+              <li>Low-repetition or one-off requests where prompts change every call and cache hit rates stay below ~40%.</li>
+              <li>Zero-effort automatic caching on prefixes &gt;1,024 tokens with no cache-write surcharge.</li>
+            </ul>
+          </div>
+          <div className="p-5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+            <h3 className="font-bold text-slate-900 text-sm">Where Claude 3.7 Sonnet Wins on Cost</h3>
+            <ul className="list-disc pl-4 space-y-1.5 text-xs text-slate-600">
+              <li>Multi-turn coding assistants and tool-calling agents that replay 10k–100k tokens of stable context per turn.</li>
+              <li>High-frequency document Q&amp;A where cache hit rates exceed 70–85% within Anthropic&apos;s 5-minute TTL window.</li>
+              <li>Input-heavy, short-output classification or review pipelines (e.g., 30k input tokens → 200 output tokens).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="p-5 bg-white border border-slate-200 rounded-xl space-y-2">
+          <h3 className="font-bold text-slate-900 text-base">Watch the Cache Write Surcharge &amp; Prefix Ordering</h3>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            Anthropic charges a 25% write surcharge ($3.75/1M) on the first request that populates a 5-minute cache
+            breakpoint. To keep your cache warm and avoid paying more than uncached pricing, always place static system
+            instructions and tool schemas at the very beginning of the prompt and keep dynamic timestamps, user IDs, and
+            retrieved RAG chunks at the end.
+          </p>
+        </div>
+
+        <section className="space-y-4">
+          <h2 className="text-xl font-bold text-slate-900">
+            Worked Crossover Scenarios: 100,000 Monthly Requests
+          </h2>
+          <p>
+            To illustrate where the cost crossover actually happens in production, here are three common application
+            profiles modeled at <strong>100,000 requests/month</strong> using current public US-East API rate cards:
+          </p>
+          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead className="bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">Workload Profile</th>
+                  <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">Tokens / Req (In → Out)</th>
+                  <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">Cache Hit</th>
+                  <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">GPT-4o / mo</th>
+                  <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">Claude 3.7 / mo</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">Content Generator</td>
+                  <td className="px-4 py-2.5 font-mono">1,500 → 1,200</td>
+                  <td className="px-4 py-2.5 font-mono">0%</td>
+                  <td className="px-4 py-2.5 font-mono text-emerald-700 font-semibold">$1,575</td>
+                  <td className="px-4 py-2.5 font-mono">$2,250</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">RAG Support Copilot</td>
+                  <td className="px-4 py-2.5 font-mono">12,000 → 400</td>
+                  <td className="px-4 py-2.5 font-mono">80%</td>
+                  <td className="px-4 py-2.5 font-mono">$2,200</td>
+                  <td className="px-4 py-2.5 font-mono text-emerald-700 font-semibold">$1,608</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">Codebase Review Agent</td>
+                  <td className="px-4 py-2.5 font-mono">40,000 → 600</td>
+                  <td className="px-4 py-2.5 font-mono">90%</td>
+                  <td className="px-4 py-2.5 font-mono">$6,100</td>
+                  <td className="px-4 py-2.5 font-mono text-emerald-700 font-semibold">$3,180</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Notice how strongly the input-to-output ratio drives the decision: whenever cached input exceeds output by
+            roughly <strong>15:1 or more</strong> and your cache hit rate stays above 75%, Claude 3.7 Sonnet&apos;s
+            $0.30/1M cached read rate outweighs its higher $15/1M output price—cutting total monthly spend by 25–48%
+            compared to GPT-4o.
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="text-xl font-bold text-slate-900">Frequently Asked Questions</h2>
+          <div className="space-y-3">
+            {faqs.map((faq) => (
+              <div key={faq.question} className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <h3 className="font-semibold text-slate-900 text-sm mb-1.5">{faq.question}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{faq.answer}</p>
+              </div>
+            ))}
+          </div>
+        </section>
       </article>
     </ToolShell>
   );

@@ -205,6 +205,27 @@ export default function AwsLambdaPricingPage() {
             ))}
           </div>
         </section>
+
+        <div className="pt-4 border-t border-slate-200 text-xs text-slate-500">
+          <strong className="text-slate-700">Official Pricing References:</strong>{" "}
+          <a
+            href="https://aws.amazon.com/lambda/pricing/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline"
+          >
+            AWS Lambda Pricing
+          </a>{" "}
+          &middot;{" "}
+          <a
+            href="https://aws.amazon.com/api-gateway/pricing/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline"
+          >
+            AWS API Gateway Pricing
+          </a>
+        </div>
       </article>
     </ToolShell>
   );

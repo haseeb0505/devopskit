@@ -10,7 +10,7 @@ const url = `${siteConfig.url}/simulators/aws-nat-gateway-flow`;
 export const metadata: Metadata = {
   title: "AWS NAT Gateway & VPC Egress Flow Simulator",
   description:
-    "Interactive AWS VPC simulator: watch S3 backups, ECR pulls, and cross-AZ packets flow through NAT Gateway ($0.045/GB) vs S3 Gateway Endpoint ($0/GB) and fck-nat with a live monthly bill.",
+    "Interactive AWS VPC simulator: watch S3, ECR, and cross-AZ packets flow through NAT Gateway ($0.045/GB) vs S3 Gateway Endpoint ($0/GB) and fck-nat.",
   alternates: { canonical: url },
   openGraph: {
     title: "AWS NAT Gateway & VPC Egress Flow Simulator | DevOpsKit",
@@ -19,6 +19,13 @@ export const metadata: Metadata = {
     url,
     type: "website",
     images: [{ url: `${siteConfig.url}/og-default.jpg`, width: 1200, height: 675, alt: "AWS NAT Gateway & VPC Egress Flow Simulator" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AWS NAT Gateway & VPC Egress Flow Simulator | DevOpsKit",
+    description:
+      "Visualize AWS NAT Gateway data processing leaks, S3 Gateway Endpoint savings, and cross-AZ hairpinning live in your browser.",
+    images: [`${siteConfig.url}/og-default.jpg`],
   },
 };
 
@@ -109,6 +116,104 @@ export default function AwsNatGatewayFlowSimulatorPage() {
         <NatGatewayPacketSimulator />
 
         <article className="pt-12 border-t border-slate-200 text-slate-700 leading-relaxed space-y-8 text-sm max-w-4xl">
+          <section className="space-y-4">
+            <h2 className="text-xl font-bold text-slate-900">
+              How AWS VPC Routing Decisions Create (or Eliminate) $1,000+/mo NAT Bills
+            </h2>
+            <p>
+              Every private subnet with a default <code>0.0.0.0/0</code> route to an AWS Managed NAT Gateway pays
+              $0.045/GB in data processing fees on top of ~$32.85/month per gateway—even when traffic is headed to
+              regional AWS services like Amazon S3, DynamoDB, or Amazon ECR (whose container layers live in S3).
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                <h3 className="font-bold text-slate-900 text-sm">Zero-Cost S3 &amp; DynamoDB Gateway Endpoints</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Attaching an AWS Gateway VPC Endpoint injects a more specific prefix-list route into your private
+                  route tables at $0.00/hr and $0.00/GB. Toggle the S3 Gateway Endpoint switch above to see 100% of
+                  S3 and ECR layer traffic bypass the NAT Gateway immediately.
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1.5">
+                <h3 className="font-bold text-slate-900 text-sm">Avoiding Cross-AZ Hairpinning &amp; Evaluating fck-nat</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Sharing one NAT Gateway across 3 AZs saves ~$66/mo in base fees but triggers $0.02/GB cross-AZ
+                  hairpinning on two-thirds of outbound traffic. For workloads with heavy third-party SaaS egress,
+                  running a Graviton <code>fck-nat</code> Auto Scaling Group per AZ (~$3.50/AZ/mo) removes the
+                  $0.045/GB processing fee entirely.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section className="space-y-4">
+            <h2 className="text-xl font-bold text-slate-900">
+              Worked Cost Breakdown: 30 TB/mo Private-Subnet Workload (3 AZs)
+            </h2>
+            <p>
+              Consider a typical EKS production VPC across 3 Availability Zones moving <strong>20 TB/month</strong>{" "}
+              to Amazon S3/ECR (backups, Parquet lakehouse reads, container layers) plus <strong>10 TB/month</strong>{" "}
+              to external SaaS APIs (Stripe, Datadog, OpenAI):
+            </p>
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="bg-slate-50 border-b border-slate-200">
+                  <tr>
+                    <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">VPC Egress Topology</th>
+                    <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">Hourly + Cross-AZ</th>
+                    <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">NAT Processing</th>
+                    <th className="px-4 py-2.5 font-semibold text-slate-900 font-mono">Monthly NAT Total</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  <tr>
+                    <td className="px-4 py-2.5 font-semibold text-slate-900">1 Shared NAT GW (No S3 Endpoint)</td>
+                    <td className="px-4 py-2.5 font-mono">$33 + $410 cross-AZ</td>
+                    <td className="px-4 py-2.5 font-mono">$1,382 (30 TB)</td>
+                    <td className="px-4 py-2.5 font-mono">~$1,825 / mo</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-2.5 font-semibold text-slate-900">3 NAT GWs (1/AZ, No S3 Endpoint)</td>
+                    <td className="px-4 py-2.5 font-mono">$99 + $0 cross-AZ</td>
+                    <td className="px-4 py-2.5 font-mono">$1,382 (30 TB)</td>
+                    <td className="px-4 py-2.5 font-mono">~$1,481 / mo</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-2.5 font-semibold text-slate-900">3 NAT GWs + S3 Gateway Endpoint</td>
+                    <td className="px-4 py-2.5 font-mono">$99 + $0 cross-AZ</td>
+                    <td className="px-4 py-2.5 font-mono">$461 (10 TB SaaS)</td>
+                    <td className="px-4 py-2.5 font-mono">~$560 / mo</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-2.5 font-semibold text-slate-900">3× fck-nat (t4g.small) + S3 Endpoint</td>
+                    <td className="px-4 py-2.5 font-mono">~$36 + $0 cross-AZ</td>
+                    <td className="px-4 py-2.5 font-mono">$0 processing</td>
+                    <td className="px-4 py-2.5 font-mono">~$36 / mo</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <h3 className="text-base font-bold text-slate-900 pt-1">
+              How to Audit Your Own AWS Account in 2 Minutes
+            </h3>
+            <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
+              <li>
+                <strong>Check Cost Explorer by Usage Type:</strong> Filter on <code>NatGateway-Bytes</code> and{" "}
+                <code>DataTransfer-Regional-Bytes</code> to separate NAT processing fees from cross-AZ hairpinning.
+              </li>
+              <li>
+                <strong>Inspect VPC Flow Logs by destination IP prefix:</strong> Group egress bytes by AWS published
+                IP ranges (<code>ip-ranges.json</code>) to see what percentage of NAT traffic is actually going to S3,
+                DynamoDB, CloudWatch, or ECR.
+              </li>
+              <li>
+                <strong>Watch Interface Endpoint break-even:</strong> Unlike free S3/DynamoDB Gateway Endpoints,
+                PrivateLink Interface Endpoints (ECR API, CloudWatch, Secrets Manager) cost ~$7.20/AZ/mo + $0.01/GB—so
+                only deploy them when monthly volume exceeds ~600 GB per endpoint.
+              </li>
+            </ul>
+          </section>
+
           <section className="p-5 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <h2 className="font-bold text-slate-900 text-base">Want 1-click Terraform &amp; a full FinOps audit?</h2>
