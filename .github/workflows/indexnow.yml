@@ -1,0 +1,27 @@
+name: IndexNow Instant Indexing
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/app/**"
+      - "src/config/**"
+      - "public/**"
+  workflow_dispatch:
+
+jobs:
+  submit-indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Wait for Cloudflare Pages deploy to propagate
+        if: github.event_name == 'push'
+        run: sleep 90
+
+      - name: Submit all sitemap URLs to IndexNow
+        run: npm run indexnow

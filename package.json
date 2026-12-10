@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --experimental-strip-types --test \"src/**/*.test.ts\"",
-    "validate:pricing": "node scripts/validate-pricing.js"
+    "validate:pricing": "node scripts/validate-pricing.js",
+    "indexnow": "node scripts/submit-indexnow.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.73.0",

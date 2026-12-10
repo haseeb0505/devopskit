@@ -22,7 +22,9 @@
   - Chromeless, ad-free `/embed/[slug]` routes (`noindex, follow`) + 1-click `"Embed"` iframe snippet with DevOpsKit credit link.
 - [x] **Design Unification Pass:**
   - Clean Light Editorial aesthetic (Stripe/Vercel light) + dark interactive simulator canvases.
-  - Simplified 4-link `Navbar` + mobile drawer; unified `HomeCatalog` with instant search + category filter pills + 3-column grid featuring all 5 simulators, 18 calculators, and `/vram` spotlight; unified `ToolSidebar` (with Simulators section) and `ToolShell` headers.
+  - Simplified 4-link `Navbar` + mobile drawer; unified `HomeCatalog` with instant search + category filter pills + 3-column grid featuring all 8 simulators, 18 calculators, and `/vram` spotlight; unified `ToolSidebar` (with Simulators section) and `ToolShell` headers.
+- [x] **IndexNow Instant Indexing:**
+  - Hosted verification key (`public/7a9f4c2e8b1d6a3f9c0e5b4d2a8f1e6c.txt`), `npm run indexnow` batch submission script (`scripts/submit-indexnow.mjs`), and auto-ping GitHub Action (`.github/workflows/indexnow.yml`) on every deploy to `main`.
 
 ---
 
