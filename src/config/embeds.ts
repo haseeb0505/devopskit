@@ -44,6 +44,27 @@ export const EMBED_REGISTRY: Record<string, EmbedMeta> = {
     canonicalPath: "/simulators/rate-limiter-retry-storm",
     defaultHeight: 860,
   },
+  "prompt-caching-prefix": {
+    slug: "prompt-caching-prefix",
+    title: "LLM Prompt Caching & Prefix Invalidation Simulator",
+    badge: "Live Simulator",
+    canonicalPath: "/simulators/prompt-caching-prefix",
+    defaultHeight: 860,
+  },
+  "cdn-cloud-egress-flow": {
+    slug: "cdn-cloud-egress-flow",
+    title: "CDN & Cloud Egress Flow Simulator",
+    badge: "Live Simulator",
+    canonicalPath: "/simulators/cdn-cloud-egress-flow",
+    defaultHeight: 860,
+  },
+  "multi-az-load-balancing": {
+    slug: "multi-az-load-balancing",
+    title: "Multi-AZ Load Balancing & Cross-AZ Tax Simulator",
+    badge: "Live Simulator",
+    canonicalPath: "/simulators/multi-az-load-balancing",
+    defaultHeight: 860,
+  },
   "vllm-gpu-hardware-profiler": {
     slug: "vllm-gpu-hardware-profiler",
     title: "vLLM GPU Hardware & VRAM Profiler",

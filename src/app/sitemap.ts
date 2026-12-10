@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 import { toolHref, tools } from "@/config/tools";
+import { SIMULATORS, simulatorHref } from "@/config/simulators";
 import { POPULAR_MODELS, getFeasibleModelGpuPairs } from "@/lib/calculators/vllmHardware";
 
 export const dynamic = "force-static";
@@ -14,11 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     "",
     "/simulators",
-    "/simulators/llm-kv-cache-batching",
-    "/simulators/aws-nat-gateway-flow",
-    "/simulators/k8s-autoscaling",
-    "/simulators/serverless-concurrency",
-    "/simulators/rate-limiter-retry-storm",
+    ...SIMULATORS.map((s) => simulatorHref(s.slug)),
     "/vram",
     "/about",
     "/contact",

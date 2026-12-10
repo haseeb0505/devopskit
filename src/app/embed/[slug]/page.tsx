@@ -8,6 +8,9 @@ import NatGatewayPacketSimulator from "@/components/simulators/NatGatewayPacketS
 import K8sAutoscalingSimulator from "@/components/simulators/K8sAutoscalingSimulator";
 import ServerlessConcurrencySimulator from "@/components/simulators/ServerlessConcurrencySimulator";
 import RateLimiterRetryStormSimulator from "@/components/simulators/RateLimiterRetryStormSimulator";
+import PromptCachingSimulator from "@/components/simulators/PromptCachingSimulator";
+import CdnEgressFlowSimulator from "@/components/simulators/CdnEgressFlowSimulator";
+import MultiAzLoadBalancerSimulator from "@/components/simulators/MultiAzLoadBalancerSimulator";
 import VllmHardwareProfiler from "@/components/tools/VllmHardwareProfiler";
 import AwsLambdaPricingCalculator from "@/components/tools/AwsLambdaPricingCalculator";
 import NatGatewayAuditor from "@/components/tools/NatGatewayAuditor";
@@ -52,6 +55,12 @@ function renderWidget(slug: string) {
       return <ServerlessConcurrencySimulator />;
     case "rate-limiter-retry-storm":
       return <RateLimiterRetryStormSimulator />;
+    case "prompt-caching-prefix":
+      return <PromptCachingSimulator />;
+    case "cdn-cloud-egress-flow":
+      return <CdnEgressFlowSimulator />;
+    case "multi-az-load-balancing":
+      return <MultiAzLoadBalancerSimulator />;
     case "vllm-gpu-hardware-profiler":
       return <VllmHardwareProfiler />;
     case "aws-lambda-pricing-calculator":

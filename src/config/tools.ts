@@ -84,6 +84,7 @@ export const tools: Tool[] = [
     highlight: "Prompt cache crossover analysis",
     icon: ArrowRightLeft,
     related: ["llm-api-cost-calculator", "prompt-caching-calculator", "deepseek-r1-vs-openai-o1-cost"],
+    simulatorSlug: "prompt-caching-prefix",
   },
   {
     slug: "deepseek-r1-vs-openai-o1-cost",
@@ -124,6 +125,7 @@ export const tools: Tool[] = [
     highlight: "Up to 90% input discount modeling",
     icon: TrendingDown,
     related: ["llm-api-cost-calculator", "ai-agent-cost-estimator", "gpt-4o-vs-claude-3-7-sonnet-cost"],
+    simulatorSlug: "prompt-caching-prefix",
     footer: true,
   },
   {
@@ -226,6 +228,7 @@ export const tools: Tool[] = [
     highlight: "AWS vs GCP vs Azure vs R2",
     icon: Globe,
     related: ["aws-nat-gateway-cost-auditor", "cloud-sql-storage-calculator", "cloud-run-vs-lambda-cost"],
+    simulatorSlug: "cdn-cloud-egress-flow",
     footer: true,
   },
   {

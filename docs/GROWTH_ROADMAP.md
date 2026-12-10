@@ -36,18 +36,18 @@
 | 2 | **AWS NAT Gateway & VPC Egress Flow** | `/simulators/aws-nat-gateway-flow` | **Live — 3D/2D Cockpit** (embeddable) | Live `$/mo` egress leak | NAT Gateway Auditor | `r/aws`, Dev.to |
 | 3 | **Kubernetes Autoscaling (Karpenter vs CA)** | `/simulators/k8s-autoscaling` | **Live — 3D/2D Cockpit** (side-by-side race) | `$/mo` & idle waste | K8s Bin Packing + Karpenter | `r/kubernetes`, `r/devops` |
 | 4 | **Serverless Concurrency (Lambda vs Cloud Run)** | `/simulators/serverless-concurrency` | **Live — 3D/2D Cockpit** (cold starts + 3D towers) | Live `$/mo` during spikes | Lambda + Cloud Run calc | `r/aws`, `r/googlecloud` |
-| 5 | **Prompt Caching & Prefix Invalidation** | `/simulators/prompt-caching-flow` | Planned | `$/1M input tokens` | Prompt Caching calc | `r/LocalLLaMA`, X |
-| 6 | **CDN & Cloud Egress Cache-Hit Flow** | `/simulators/cdn-egress-flow` | Planned | Live `$/mo` egress bill | Cloud Egress calc | `r/devops`, Show HN |
+| 5 | **Prompt Caching & Prefix Invalidation** | `/simulators/prompt-caching-prefix` | **Live — 3D/2D Cockpit** (TTL + prefix-bust bug) | `$/1M input & TTFT` | Prompt Caching + GPT-4o vs Claude | `r/LocalLLaMA`, X |
+| 6 | **CDN & Cloud Egress Flow** | `/simulators/cdn-cloud-egress-flow` | **Live — 3D/2D Cockpit** (cache purge stampede) | Live `$/mo` egress bill | Cloud Egress calc | `r/devops`, Show HN |
 | 7 | **API Rate Limiter & Retry Storm** | `/simulators/rate-limiter-retry-storm` | **Live — 3D/2D Cockpit** (3D bucket + storm loop) | Wasted 429 API GW `$` | Rate Limit calc | `r/programming`, Show HN |
-| 8 | **Multi-AZ Load Balancing & Cross-AZ Tax** | `/simulators/multi-az-cross-az-tax` | Planned | Hidden `$0.02/GB` tax | NAT + Egress calcs | `r/aws`, `r/devops` |
+| 8 | **Multi-AZ Load Balancing & Cross-AZ Tax** | `/simulators/multi-az-load-balancing` | **Live — 3D/2D Cockpit** (server crash + failover) | Hidden `$0.02/GB` tax | NAT + Egress calcs | `r/aws`, `r/devops` |
 
 ---
 
 ## 3. Launch Tracker & Ready-to-Post Copy
 
 ### Current Snapshot (2026-12-10)
-- **155 static pages live** (18 calculators, 106 `/vram` model×GPU guides, 5 live simulators, 14 ad-free `/embed/*` widgets).
-- **29/29 unit tests passing**, clean editorial light UI + dark 3D/2D isometric flagship cockpit on Simulator #1.
+- **161 static pages live** (18 calculators, 106 `/vram` model×GPU guides, **8 live 3D/2D simulators**, 17 ad-free `/embed/*` widgets).
+- **36/36 unit tests passing**, clean editorial light UI + dark/light 3D/2D isometric flagship cockpit across all 8 simulators.
 
 ### Master 6-Week Execution Plan
 
