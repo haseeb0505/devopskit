@@ -20,6 +20,7 @@ import {
   GPUS,
   getModelById,
   getGpuById,
+  buildQuantizationTable,
   type PrecisionFormat,
 } from "@/lib/calculators/vllmHardware";
 import { getNumericParam, getParam } from "@/hooks/useQueryParams";
@@ -109,7 +110,7 @@ export default function KvCacheBatchingSimulator() {
   const [speed, setSpeed] = useState<number>(1);
   const [darkCanvas, setDarkCanvas] = useState<boolean>(true);
 
-  // Support deep links from /vram/{model}/{gpu} pages
+  // Support deep links from /vram/{model} and /vram/{model}/{gpu} pages
   useEffect(() => {
     const m = getParam("model", "");
     const g = getParam("gpu", "");
@@ -117,23 +118,46 @@ export default function KvCacheBatchingSimulator() {
     const tp = getNumericParam("tp", 0);
     if (!m && !g && !p && !tp) return;
 
-    setConfig((prev) => {
-      const next: KvSimConfig = {
-        ...prev,
-        modelId: m && getModelById(m) ? m : prev.modelId,
-        gpuId: g && getGpuById(g) ? g : prev.gpuId,
-        precision:
-          p === "fp16" || p === "fp8" || p === "awq-4bit" || p === "gptq-4bit" || p === "gguf-q4"
-            ? p
-            : prev.precision,
-        tensorParallel: [1, 2, 4, 8].includes(tp) ? tp : prev.tensorParallel,
-      };
-      let fresh = createKvSimState(next, 42);
-      fresh = injectTrafficSpike(fresh, 6);
-      for (let i = 0; i < 5; i++) fresh = stepKvSim(fresh, 0.25);
-      setSim(fresh);
-      return next;
-    });
+    const model = (m && getModelById(m)) || getModelById(SCENARIOS[0].config.modelId)!;
+    const prec: PrecisionFormat =
+      p === "fp16" || p === "fp8" || p === "awq-4bit" || p === "gptq-4bit" || p === "gguf-q4"
+        ? p
+        : "awq-4bit";
+
+    let gpuId = g && getGpuById(g) ? g : SCENARIOS[0].config.gpuId;
+    let tensorParallel = [1, 2, 4, 8].includes(tp) ? tp : SCENARIOS[0].config.tensorParallel;
+
+    // If only ?model= was passed, auto-pick a GPU & TP that fits without OOM
+    if (!g || !tp) {
+      const preferredOrder = g && getGpuById(g) ? [getGpuById(g)!] : [
+        getGpuById("h100-80gb")!,
+        getGpuById("h200-141gb")!,
+        getGpuById("mi300x-192gb")!,
+        ...GPUS,
+      ];
+      for (const candidateGpu of preferredOrder) {
+        const row = buildQuantizationTable(model, candidateGpu).find((r) => r.precision === prec);
+        if (row?.minGpus) {
+          gpuId = candidateGpu.id;
+          tensorParallel = row.minGpus;
+          break;
+        }
+      }
+    }
+
+    const next: KvSimConfig = {
+      ...SCENARIOS[0].config,
+      modelId: model.id,
+      gpuId,
+      precision: prec,
+      tensorParallel,
+    };
+
+    let fresh = createKvSimState(next, 42);
+    fresh = injectTrafficSpike(fresh, 6);
+    for (let i = 0; i < 5; i++) fresh = stepKvSim(fresh, 0.25);
+    setConfig(next);
+    setSim(fresh);
   }, []);
 
   useEffect(() => {

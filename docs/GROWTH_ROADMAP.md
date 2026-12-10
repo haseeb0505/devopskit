@@ -106,6 +106,10 @@
 
 ## 4. Inbox / Ideas Backlog
 *(Capture any mid-task ideas or user requests here so nothing gets lost.)*
-- Dark/light canvas toggle inside simulators (keep site-wide light for now; revisit site-wide dark mode only if users ask).
+- **Engineering & FinOps Blog (`/blog`):** Build *after* Wave 1 launch. Focused strictly on Cloud FinOps & AI Infra deep-dives (no generic tech news) where every article embeds a live `/embed/{slug}` simulator/calculator, then cross-post to Dev.to & Hashnode with `canonical_url` back to `devopskit.tools` (also boosts AdSense approval). First 3 posts:
+  1. *How vLLM Continuous Batching Cuts Self-Hosted LLM Cost by 10×* (embeds `llm-kv-cache-batching`)
+  2. *The $1,200/mo AWS NAT Gateway S3 Trap (Interactive Demo + Terraform Fix)* (embeds `aws-nat-gateway-flow`)
+  3. *AWS Lambda Pricing in 2026: x86 vs Graviton, Concurrency & When Cloud Run Wins* (embeds `serverless-concurrency`)
+- Dark/light canvas toggle inside simulators (shipped on all 5 live simulators; keep site-wide light editorial theme).
 - Quarterly "Cloud Egress & LLM API Pricing Index" link-magnet report (Q1 2027).
 - Automated GitHub Actions pricing sync pipeline (`.github/workflows/pricing-sync.yml`).
