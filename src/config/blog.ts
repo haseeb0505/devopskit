@@ -29,6 +29,8 @@ export interface BlogPost {
   publishedAt: string;
   updatedAt: string;
   readTimeMin: number;
+  heroImage: string;
+  heroAlt: string;
   tags: string[];
   simulatorSlug: "llm-kv-cache-batching" | "aws-nat-gateway-flow" | "serverless-concurrency";
   simulatorTitle: string;
@@ -53,6 +55,8 @@ export const BLOG_POSTS: BlogPost[] = [
     publishedAt: "2026-12-10",
     updatedAt: "2026-12-10",
     readTimeMin: 7,
+    heroImage: "/images/blog/vllm-continuous-batching.jpg",
+    heroAlt: "3D isometric GPU cluster showing vLLM PagedAttention KV cache blocks and continuous batching streams",
     tags: ["vLLM", "PagedAttention", "KV Cache", "GPU FinOps", "Open-Weight LLMs"],
     simulatorSlug: "llm-kv-cache-batching",
     simulatorTitle: "Live Simulator: vLLM PagedAttention & Continuous Batching",
@@ -141,6 +145,8 @@ export const BLOG_POSTS: BlogPost[] = [
     publishedAt: "2026-12-10",
     updatedAt: "2026-12-10",
     readTimeMin: 6,
+    heroImage: "/images/blog/aws-nat-gateway-s3-trap.jpg",
+    heroAlt: "3D isometric VPC network routing private subnet traffic directly to S3 via a free Gateway Endpoint bypassing the NAT Gateway",
     tags: ["AWS NAT Gateway", "VPC Endpoints", "S3 Egress", "Terraform", "fck-nat"],
     simulatorSlug: "aws-nat-gateway-flow",
     simulatorTitle: "Live Simulator: AWS NAT Gateway & VPC Egress Flow",
@@ -229,6 +235,8 @@ resource "aws_vpc_endpoint" "dynamodb" {
     publishedAt: "2026-12-10",
     updatedAt: "2026-12-10",
     readTimeMin: 6,
+    heroImage: "/images/blog/lambda-vs-cloud-run.jpg",
+    heroAlt: "3D isometric comparison of many 1:1 AWS Lambda microVMs versus high-concurrency Google Cloud Run container towers",
     tags: ["AWS Lambda", "Google Cloud Run", "Graviton Arm64", "Serverless FinOps", "Cold Starts"],
     simulatorSlug: "serverless-concurrency",
     simulatorTitle: "Live Simulator: AWS Lambda vs. Google Cloud Run Concurrency",

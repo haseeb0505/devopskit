@@ -161,6 +161,7 @@ title: How vLLM Continuous Batching Cuts Self-Hosted LLM Cost by 10x (Interactiv
 published: true
 description: Why self-hosting Llama 3.3 70B or Qwen3 costs $16+/1M tokens at batch=1 and drops under $1.30/1M at batch=16 — plus an interactive 3D/2D PagedAttention KV cache simulator.
 tags: llm, ai, devops, finops
+cover_image: https://devopskit.tools/images/blog/vllm-continuous-batching.jpg
 canonical_url: https://devopskit.tools/blog/how-vllm-continuous-batching-cuts-llm-cost
 ---
 

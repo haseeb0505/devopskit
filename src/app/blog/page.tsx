@@ -33,25 +33,35 @@ export default function BlogIndexPage() {
             <Link
               key={post.slug}
               href={blogHref(post.slug)}
-              className="group rounded-xl border border-slate-200 bg-white p-6 hover:border-slate-400 hover:shadow-sm transition-all flex flex-col justify-between"
+              className="group rounded-xl border border-slate-200 bg-white overflow-hidden hover:border-slate-400 hover:shadow-sm transition-all flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-center justify-between gap-2 mb-3 text-[11px] font-mono">
-                  <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold border border-blue-200/70">
-                    {post.category}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-slate-500">
-                    <Clock className="h-3 w-3" /> {post.readTimeMin} min read
-                  </span>
+                <div className="aspect-video w-full overflow-hidden bg-slate-950 border-b border-slate-200">
+                  <img
+                    src={post.heroImage}
+                    alt={post.heroAlt}
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                    loading="lazy"
+                  />
                 </div>
+                <div className="p-6 pb-0">
+                  <div className="flex items-center justify-between gap-2 mb-3 text-[11px] font-mono">
+                    <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold border border-blue-200/70">
+                      {post.category}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-slate-500">
+                      <Clock className="h-3 w-3" /> {post.readTimeMin} min read
+                    </span>
+                  </div>
 
-                <h2 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors leading-snug mb-2.5">
-                  {post.title}
-                </h2>
-                <p className="text-xs text-slate-600 leading-relaxed mb-5">{post.description}</p>
+                  <h2 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors leading-snug mb-2.5">
+                    {post.title}
+                  </h2>
+                  <p className="text-xs text-slate-600 leading-relaxed mb-5">{post.description}</p>
+                </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 space-y-3">
+              <div className="px-6 pb-6 pt-4 border-t border-slate-100 space-y-3">
                 <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-md">
                   <Sparkles className="h-3 w-3" /> Includes Live 3D/2D Simulator
                 </div>

@@ -25,6 +25,7 @@ export async function generateMetadata({
   const post = getBlogPost(slug);
   if (!post) return {};
   const url = `${siteConfig.url}${blogHref(post.slug)}`;
+  const ogImage = `${siteConfig.url}${post.heroImage}`;
   return {
     title: `${post.title} | DevOpsKit`,
     description: post.description,
@@ -36,6 +37,13 @@ export async function generateMetadata({
       description: post.description,
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt,
+      images: [{ url: ogImage, width: 1200, height: 675, alt: post.heroAlt }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.description,
+      images: [ogImage],
     },
   };
 }
@@ -76,6 +84,7 @@ export default async function BlogPostPage({
         "@type": "Article",
         headline: post.title,
         description: post.description,
+        image: `${siteConfig.url}${post.heroImage}`,
         datePublished: post.publishedAt,
         dateModified: post.updatedAt,
         mainEntityOfPage: url,
@@ -142,6 +151,16 @@ export default async function BlogPostPage({
               </span>
             ))}
           </div>
+
+          <figure className="pt-3">
+            <div className="aspect-video w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-sm">
+              <img
+                src={post.heroImage}
+                alt={post.heroAlt}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </figure>
         </header>
 
         {/* Key Takeaways Box */}
