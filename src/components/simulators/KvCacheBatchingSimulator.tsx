@@ -113,9 +113,13 @@ export default function KvCacheBatchingSimulator() {
   const simRef = useRef<KvSimState>(sim);
   const viewModeRef = useRef(viewMode);
   const darkRef = useRef(dark);
+  const runningRef = useRef(running);
+  const speedRef = useRef(speed);
   simRef.current = sim;
   viewModeRef.current = viewMode;
   darkRef.current = dark;
+  runningRef.current = running;
+  speedRef.current = speed;
 
   // Deep-link pre-fill from /vram/{model} and /vram/{model}/{gpu}
   useEffect(() => {
@@ -172,10 +176,18 @@ export default function KvCacheBatchingSimulator() {
     return () => window.clearInterval(id);
   }, [running, speed]);
 
-  // 60fps 3D/2D isometric canvas animation loop
+  // 60fps 3D/2D isometric canvas animation loop (respects Play/Pause and 0.5x/1x/2x/4x speed)
   useEffect(() => {
     let rafId = 0;
+    let lastFrameMs = performance.now();
+    let animTimeSec = 0;
     const render = (nowMs: number) => {
+      const dtSec = Math.min(0.1, Math.max(0, (nowMs - lastFrameMs) * 0.001));
+      lastFrameMs = nowMs;
+      if (runningRef.current) {
+        animTimeSec += dtSec * speedRef.current;
+      }
+
       const canvas = canvasRef.current;
       if (canvas) {
         const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -204,7 +216,7 @@ export default function KvCacheBatchingSimulator() {
 
           const state = simRef.current;
           const { metrics } = getKvSimMetrics(state);
-          const t = nowMs * 0.001;
+          const t = animTimeSec;
 
           // 1. Glowing grid floor
           drawGridFloor(ctx, cam, 5, 1, isDark);
