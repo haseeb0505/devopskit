@@ -67,6 +67,13 @@ export interface KvSimMetrics {
   tokensPerBlock: number;
 }
 
+export interface SimEvent {
+  id: number;
+  timeSec: number;
+  kind: "info" | "warn" | "error" | "success";
+  text: string;
+}
+
 export interface KvSimState {
   config: KvSimConfig;
   timeSec: number;
@@ -81,9 +88,13 @@ export interface KvSimState {
   ttftSumSec: number;
   ttftSamples: number;
   lastPreemptAt: number;
-  /** Recent aggregate tok/s samples for sparkline */
+  /** Recent 60 ticks for multi-series chart */
   throughputHistory: number[];
   costHistory: number[];
+  preemptTickHistory: number[];
+  /** Live "What just happened" event log */
+  events: SimEvent[];
+  nextEventId: number;
 }
 
 const TOTAL_VISUAL_BLOCKS = 96;
@@ -169,6 +180,16 @@ export function createKvSimState(config: KvSimConfig, seed = 42): KvSimState {
     lastPreemptAt: -10,
     throughputHistory: [],
     costHistory: [],
+    preemptTickHistory: [],
+    events: [
+      {
+        id: 1,
+        timeSec: 0,
+        kind: "info",
+        text: `Initialized ${config.tensorParallel}× ${config.gpuId} (${config.batchingMode} batching, ${config.kvQuant.toUpperCase()} KV)`,
+      },
+    ],
+    nextEventId: 2,
   };
 }
 
@@ -211,6 +232,16 @@ export function injectTrafficSpike(state: KvSimState, count = 12): KvSimState {
     seed,
     nextRequestId: nextId,
     queue: [...state.queue, ...added],
+    events: [
+      {
+        id: state.nextEventId,
+        timeSec: state.timeSec,
+        kind: "warn" as const,
+        text: `Traffic spike: +${count} requests entered queue (${state.queue.length + count} queued)`,
+      },
+      ...state.events,
+    ].slice(0, 14),
+    nextEventId: state.nextEventId + 1,
   };
 }
 
@@ -236,6 +267,13 @@ export function stepKvSim(prev: KvSimState, dtSec: number): KvSimState {
   let ttftSumSec = prev.ttftSumSec;
   let ttftSamples = prev.ttftSamples;
   let lastPreemptAt = prev.lastPreemptAt;
+  const events = [...prev.events];
+  let nextEventId = prev.nextEventId;
+  let preemptedThisTick = 0;
+
+  const pushEvent = (kind: SimEvent["kind"], text: string) => {
+    events.unshift({ id: nextEventId++, timeSec, kind, text });
+  };
 
   // 1. Spawn new incoming requests into queue (cap queue at 60 to avoid unbounded growth)
   while (arrivalAccumulator >= 1 && queue.length < 60) {
@@ -290,9 +328,13 @@ export function stepKvSim(prev: KvSimState, dtSec: number): KvSimState {
     const finished = running.filter((r) => r.parked);
     completedCount += finished.length;
     running = running.filter((r) => !r.parked);
+    if (finished.length >= 2) {
+      pushEvent("success", `${finished.length} requests finished — KV blocks immediately freed for next batch`);
+    }
   } else {
     // Static batching only frees KV blocks once EVERY request in the batch finishes
     if (running.length > 0 && running.every((r) => r.parked)) {
+      pushEvent("info", `Static batch of ${running.length} drained — releasing all parked KV blocks`);
       completedCount += running.length;
       running = [];
     }
@@ -307,13 +349,16 @@ export function stepKvSim(prev: KvSimState, dtSec: number): KvSimState {
     victim.preemptCount += 1;
     queue.unshift(victim);
     preemptionCount += 1;
+    preemptedThisTick += 1;
     lastPreemptAt = timeSec;
+    pushEvent("error", `KV cache full (100%) — preempted Req #${victim.id} back to waiting queue`);
   }
 
-  // 6. Track rolling history (~40 points)
+  // 6. Track rolling history (60 points)
   const costPer1M = aggregate > 1 ? ((hw.hourlyGpuCost / 3600) / aggregate) * 1_000_000 : 0;
-  const throughputHistory = [...prev.throughputHistory, Math.round(aggregate)].slice(-40);
-  const costHistory = [...prev.costHistory, Number(costPer1M.toFixed(2))].slice(-40);
+  const throughputHistory = [...prev.throughputHistory, Math.round(aggregate)].slice(-60);
+  const costHistory = [...prev.costHistory, Number(costPer1M.toFixed(2))].slice(-60);
+  const preemptTickHistory = [...prev.preemptTickHistory, preemptedThisTick].slice(-60);
 
   return {
     config: prev.config,
@@ -331,6 +376,9 @@ export function stepKvSim(prev: KvSimState, dtSec: number): KvSimState {
     lastPreemptAt,
     throughputHistory,
     costHistory,
+    preemptTickHistory,
+    events: events.slice(0, 14),
+    nextEventId,
   };
 }
 
