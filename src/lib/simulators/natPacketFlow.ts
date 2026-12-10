@@ -38,6 +38,13 @@ export interface NatCostBreakdown {
   annualWaste: number;
 }
 
+export interface NatSimEvent {
+  id: number;
+  timeSec: number;
+  kind: "info" | "warn" | "error" | "success";
+  text: string;
+}
+
 export interface NatSimState {
   config: NatSimConfig;
   timeSec: number;
@@ -48,6 +55,11 @@ export interface NatSimState {
   /** Simulated monthly dollars burned in the running counter */
   burnedDollars: number;
   wastedDollars: number;
+  totalCostHistory: number[];
+  wasteHistory: number[];
+  leakPacketsHistory: number[];
+  events: NatSimEvent[];
+  nextEventId: number;
 }
 
 const NAT_HOURLY = 0.045; // $/hr per AWS NAT Gateway (~$32.85/mo)
@@ -136,6 +148,20 @@ export function createNatSimState(config: NatSimConfig, seed = 101): NatSimState
     packets: [],
     burnedDollars: 0,
     wastedDollars: 0,
+    totalCostHistory: [],
+    wasteHistory: [],
+    leakPacketsHistory: [],
+    events: [
+      {
+        id: 1,
+        timeSec: 0,
+        kind: config.hasS3GatewayEndpoint ? "success" : "warn",
+        text: config.hasS3GatewayEndpoint
+          ? `VPC initialized (${config.azCount} AZ, S3 Gateway EP active — $0/GB on S3)`
+          : `VPC initialized (${config.azCount} AZ, NO S3 Gateway EP — S3 leaking through NAT at $0.045/GB)`,
+      },
+    ],
+    nextEventId: 2,
   };
 }
 
@@ -217,6 +243,7 @@ export function stepNatSim(prev: NatSimState, dtSec: number): NatSimState {
   // Visual burn counter: 1 sim-second = 1 simulated day of spend so users see dollars tick live
   const burnedDollars = prev.burnedDollars + (costs.totalMonthly / 30) * dtSec;
   const wastedDollars = prev.wastedDollars + (costs.monthlyWaste / 30) * dtSec;
+  const leakingCount = packets.filter((p) => p.isLeakingMoney).length;
 
   return {
     config: prev.config,
@@ -227,5 +254,10 @@ export function stepNatSim(prev: NatSimState, dtSec: number): NatSimState {
     packets,
     burnedDollars,
     wastedDollars,
+    totalCostHistory: [...prev.totalCostHistory, Math.round(costs.totalMonthly)].slice(-60),
+    wasteHistory: [...prev.wasteHistory, Math.round(costs.monthlyWaste)].slice(-60),
+    leakPacketsHistory: [...prev.leakPacketsHistory, leakingCount].slice(-60),
+    events: prev.events,
+    nextEventId: prev.nextEventId,
   };
 }

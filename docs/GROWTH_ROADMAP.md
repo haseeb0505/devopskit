@@ -32,18 +32,32 @@
 
 | # | Simulator | Route | Status | Live Bill Moat | Paired Calculator | Launch Channel |
 |---|---|---|---|---|---|---|
-| 1 | **LLM Continuous Batching & KV Cache** | `/simulators/llm-kv-cache-batching` | **Live** (dark/light canvas + `/vram` deep links) | `$/1M output tokens` | vLLM Profiler + `/vram` | `r/LocalLLaMA`, X |
-| 2 | **AWS NAT Gateway & VPC Egress Flow** | `/simulators/aws-nat-gateway-flow` | **Live** (dark/light canvas + embeddable) | Live `$/mo` egress leak | NAT Gateway Auditor | `r/aws`, Dev.to |
-| 3 | **Kubernetes Autoscaling (Karpenter vs CA)** | `/simulators/k8s-autoscaling` | **Live** (side-by-side race + dark/light canvas) | `$/mo` & idle waste | K8s Bin Packing + Karpenter | `r/kubernetes`, `r/devops` |
-| 4 | **Serverless Concurrency (Lambda vs Cloud Run)** | `/simulators/serverless-concurrency` | **Live** (1:1 vs multi-conc + cold starts) | Live `$/mo` during spikes | Lambda + Cloud Run calc | `r/aws`, `r/googlecloud` |
+| 1 | **LLM Continuous Batching & KV Cache** | `/simulators/llm-kv-cache-batching` | **Live — 3D/2D Cockpit** (`/vram` deep links) | `$/1M output tokens` | vLLM Profiler + `/vram` | `r/LocalLLaMA`, X |
+| 2 | **AWS NAT Gateway & VPC Egress Flow** | `/simulators/aws-nat-gateway-flow` | **Live — 3D/2D Cockpit** (embeddable) | Live `$/mo` egress leak | NAT Gateway Auditor | `r/aws`, Dev.to |
+| 3 | **Kubernetes Autoscaling (Karpenter vs CA)** | `/simulators/k8s-autoscaling` | **Live — 3D/2D Cockpit** (side-by-side race) | `$/mo` & idle waste | K8s Bin Packing + Karpenter | `r/kubernetes`, `r/devops` |
+| 4 | **Serverless Concurrency (Lambda vs Cloud Run)** | `/simulators/serverless-concurrency` | **Live — 3D/2D Cockpit** (cold starts + 3D towers) | Live `$/mo` during spikes | Lambda + Cloud Run calc | `r/aws`, `r/googlecloud` |
 | 5 | **Prompt Caching & Prefix Invalidation** | `/simulators/prompt-caching-flow` | Planned | `$/1M input tokens` | Prompt Caching calc | `r/LocalLLaMA`, X |
 | 6 | **CDN & Cloud Egress Cache-Hit Flow** | `/simulators/cdn-egress-flow` | Planned | Live `$/mo` egress bill | Cloud Egress calc | `r/devops`, Show HN |
-| 7 | **API Rate Limiter & Retry Storm** | `/simulators/rate-limiter-retry-storm` | **Live** (token bucket + retry storm) | Wasted 429 API GW `$` | Rate Limit calc | `r/programming`, Show HN |
+| 7 | **API Rate Limiter & Retry Storm** | `/simulators/rate-limiter-retry-storm` | **Live — 3D/2D Cockpit** (3D bucket + storm loop) | Wasted 429 API GW `$` | Rate Limit calc | `r/programming`, Show HN |
 | 8 | **Multi-AZ Load Balancing & Cross-AZ Tax** | `/simulators/multi-az-cross-az-tax` | Planned | Hidden `$0.02/GB` tax | NAT + Egress calcs | `r/aws`, `r/devops` |
 
 ---
 
 ## 3. Launch Tracker & Ready-to-Post Copy
+
+### Current Snapshot (2026-12-10)
+- **155 static pages live** (18 calculators, 106 `/vram` model×GPU guides, 5 live simulators, 14 ad-free `/embed/*` widgets).
+- **29/29 unit tests passing**, clean editorial light UI + dark 3D/2D isometric flagship cockpit on Simulator #1.
+
+### Master 6-Week Execution Plan
+
+| Week | Coding Focus (AI) | Distribution & SEO Focus (You) |
+|---|---|---|
+| **Week 1 (Now)** | Roll out **3D/2D Isometric Cockpit** (`isoCanvas` + `TelemetryChart` + `EventLog`) to Simulators #2 (NAT Gateway) & #3 (K8s Autoscaling) | Re-submit `sitemap.xml` in GSC; **Wave 1 Launch:** post Simulator #1 (3D KV Cache) + `/vram` on `r/LocalLLaMA` & X with a 15s screen recording |
+| **Week 2** | Roll out **3D/2D Cockpit** to Simulators #4 (Serverless) & #5 (Rate Limiter); build **`/blog`** with first 3 simulator-embedded FinOps deep-dives | **Wave 2 Launch:** post Simulator #2 (NAT Gateway 3D VPC) on `r/aws` & X; cross-post Blog #1 to Dev.to/Hashnode with `canonical_url` |
+| **Week 3** | Build Simulators **#6 (Prompt Caching & Prefix Invalidation)** and **#7 (CDN & Cloud Egress Flow)** directly on the 3D/2D cockpit | **Wave 3 Launch:** **Show HN** (*"Show HN: Interactive Cloud & AI FinOps simulators — simulate the system, see the live bill"*); cross-post Blog #2 |
+| **Week 4** | Build Simulator **#8 (Multi-AZ Load Balancing & Cross-AZ Tax)** + finish Blog #3; verify privacy/about/terms pages for AdSense | **Wave 4 Launch:** `r/kubernetes` & `r/devops` (Karpenter vs CA 3D simulator); **Apply for Google AdSense** (160+ quality pages + blog live) |
+| **Weeks 5–6** | GSC "striking distance" pass (expand pages ranking pos 8–25); automated GitHub Actions pricing sync (`.github/workflows/pricing-sync.yml`); Q1 2027 Cloud & LLM Pricing Index link-magnet | Submit to DevOps Weekly, KubeWeekly, TLDR DevOps newsletters; submit `awesome-selfhosted` PR; monitor GSC queries weekly |
 
 ### GSC & Indexing Checklist
 - [ ] Re-submit `sitemap.xml` in Google Search Console (after Phase 0 + Phase 1 + Simulators deploy)

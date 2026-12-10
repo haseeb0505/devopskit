@@ -34,11 +34,23 @@ export interface ClusterState {
   cumulativeCostUSD: number;
 }
 
+export interface K8sSimEvent {
+  id: number;
+  timeSec: number;
+  kind: "info" | "warn" | "error" | "success";
+  text: string;
+}
+
 export interface K8sAutoscalingState {
   config: K8sSimConfig;
   timeSec: number;
   clusterAutoscaler: ClusterState;
   karpenter: ClusterState;
+  caMonthlyHistory: number[];
+  karpMonthlyHistory: number[];
+  caPendingHistory: number[];
+  events: K8sSimEvent[];
+  nextEventId: number;
 }
 
 interface InstanceSpec {
@@ -247,6 +259,18 @@ export function createK8sSimState(config: K8sSimConfig): K8sAutoscalingState {
     timeSec: 0,
     clusterAutoscaler: { nodes: [], pendingPods: 0, runningPods: 0, nextNodeId: 1, cumulativeCostUSD: 0 },
     karpenter: { nodes: [], pendingPods: 0, runningPods: 0, nextNodeId: 1, cumulativeCostUSD: 0 },
+    caMonthlyHistory: [],
+    karpMonthlyHistory: [],
+    caPendingHistory: [],
+    events: [
+      {
+        id: 1,
+        timeSec: 0,
+        kind: "info",
+        text: `Steady state: ${config.targetReplicas} replicas (${config.podCpu} vCPU / ${config.podMemGiB} GiB each)`,
+      },
+    ],
+    nextEventId: 2,
   };
   for (let i = 0; i < 20; i++) {
     s = stepK8sSim(s, 0.25);
@@ -256,16 +280,55 @@ export function createK8sSimState(config: K8sSimConfig): K8sAutoscalingState {
     timeSec: 0,
     clusterAutoscaler: { ...s.clusterAutoscaler, cumulativeCostUSD: 0 },
     karpenter: { ...s.karpenter, cumulativeCostUSD: 0 },
+    events: [
+      {
+        id: 1,
+        timeSec: 0,
+        kind: "info",
+        text: `Steady state ready: CA=${s.clusterAutoscaler.nodes.length} nodes vs Karpenter=${s.karpenter.nodes.length} nodes`,
+      },
+    ],
+    nextEventId: 2,
   };
 }
 
 export function stepK8sSim(prev: K8sAutoscalingState, dtSec: number): K8sAutoscalingState {
   const timeSec = prev.timeSec + dtSec;
+  const nextCa = reconcileCluster(prev.clusterAutoscaler, prev.config, timeSec, dtSec, false);
+  const nextKarp = reconcileCluster(prev.karpenter, prev.config, timeSec, dtSec, true);
+
+  const events = [...prev.events];
+  let nextEventId = prev.nextEventId;
+  const push = (kind: K8sSimEvent["kind"], text: string) => {
+    events.unshift({ id: nextEventId++, timeSec, kind, text });
+  };
+
+  if (nextKarp.nodes.length > prev.karpenter.nodes.length) {
+    const added = nextKarp.nodes[nextKarp.nodes.length - 1];
+    push("success", `Karpenter launched ${added.instanceType} (${added.isSpot ? "Spot" : "On-Demand"}, ~35s boot)`);
+  } else if (nextKarp.nodes.length < prev.karpenter.nodes.length) {
+    push("success", `Karpenter consolidated ${prev.karpenter.nodes.length - nextKarp.nodes.length} empty node(s) immediately`);
+  }
+
+  if (nextCa.nodes.length > prev.clusterAutoscaler.nodes.length) {
+    push("warn", `Cluster Autoscaler requested ${nextCa.nodes.length - prev.clusterAutoscaler.nodes.length}× m6i.2xlarge via ASG (~150s boot)`);
+  } else if (nextCa.nodes.length < prev.clusterAutoscaler.nodes.length) {
+    push("info", `Cluster Autoscaler finally terminated ${prev.clusterAutoscaler.nodes.length - nextCa.nodes.length} idle node(s) after 10-min cooldown`);
+  }
+
+  const caSum = getClusterSummary(nextCa);
+  const karpSum = getClusterSummary(nextKarp);
+
   return {
     config: prev.config,
     timeSec,
-    clusterAutoscaler: reconcileCluster(prev.clusterAutoscaler, prev.config, timeSec, dtSec, false),
-    karpenter: reconcileCluster(prev.karpenter, prev.config, timeSec, dtSec, true),
+    clusterAutoscaler: nextCa,
+    karpenter: nextKarp,
+    caMonthlyHistory: [...prev.caMonthlyHistory, caSum.monthlyCost].slice(-60),
+    karpMonthlyHistory: [...prev.karpMonthlyHistory, karpSum.monthlyCost].slice(-60),
+    caPendingHistory: [...prev.caPendingHistory, caSum.pendingPods].slice(-60),
+    events: events.slice(0, 14),
+    nextEventId,
   };
 }
 

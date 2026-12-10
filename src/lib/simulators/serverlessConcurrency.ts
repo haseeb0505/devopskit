@@ -13,6 +13,13 @@ export interface InFlightReq {
   wasColdStart: boolean;
 }
 
+export interface ServerlessSimEvent {
+  id: number;
+  timeSec: number;
+  kind: "info" | "warn" | "error" | "success";
+  text: string;
+}
+
 export interface ServerlessSimState {
   config: ServerlessSimConfig;
   timeSec: number;
@@ -26,6 +33,11 @@ export interface ServerlessSimState {
   lambdaColdStarts: number;
   cloudRunColdStarts: number;
   totalRequests: number;
+  lambdaMonthlyHistory: number[];
+  cloudRunMonthlyHistory: number[];
+  coldStartTickHistory: number[];
+  events: ServerlessSimEvent[];
+  nextEventId: number;
 }
 
 export interface ServerlessSimSummary {
@@ -61,13 +73,38 @@ export function createServerlessSimState(config: ServerlessSimConfig): Serverles
     lambdaColdStarts: 0,
     cloudRunColdStarts: 0,
     totalRequests: 0,
+    lambdaMonthlyHistory: [],
+    cloudRunMonthlyHistory: [],
+    coldStartTickHistory: [],
+    events: [
+      {
+        id: 1,
+        timeSec: 0,
+        kind: "info",
+        text: `Steady traffic: ${config.incomingRps} req/s @ ${config.avgDurationMs}ms (${config.memoryMB}MB, CR conc=${config.cloudRunConcurrency})`,
+      },
+    ],
+    nextEventId: 2,
   };
   for (let i = 0; i < 8; i++) s = stepServerlessSim(s, 0.15);
   return { ...s, lambdaColdStarts: 0, cloudRunColdStarts: 0 };
 }
 
 export function triggerServerlessBurst(state: ServerlessSimState, extraRps = 60): ServerlessSimState {
-  return { ...state, burstRps: Math.min(180, state.burstRps + extraRps) };
+  return {
+    ...state,
+    burstRps: Math.min(180, state.burstRps + extraRps),
+    events: [
+      {
+        id: state.nextEventId,
+        timeSec: state.timeSec,
+        kind: "warn" as const,
+        text: `Traffic burst: +${extraRps} req/s injected — watch Lambda 1:1 cold starts vs Cloud Run containers`,
+      },
+      ...state.events,
+    ].slice(0, 14),
+    nextEventId: state.nextEventId + 1,
+  };
 }
 
 export function stepServerlessSim(prev: ServerlessSimState, dtSec: number): ServerlessSimState {
@@ -88,6 +125,8 @@ export function stepServerlessSim(prev: ServerlessSimState, dtSec: number): Serv
   let cloudRunWarmContainers = prev.cloudRunWarmContainers;
   let lambdaColdStarts = prev.lambdaColdStarts;
   let cloudRunColdStarts = prev.cloudRunColdStarts;
+  let coldThisTick = 0;
+  let crColdThisTick = 0;
 
   const newReqsCount = Math.min(40, Math.floor(spawnAcc));
   spawnAcc -= newReqsCount;
@@ -97,6 +136,7 @@ export function stepServerlessSim(prev: ServerlessSimState, dtSec: number): Serv
     let wasCold = false;
     if (neededLambdaEnvs > lambdaWarmPool) {
       lambdaColdStarts += 1;
+      coldThisTick += 1;
       lambdaWarmPool = neededLambdaEnvs;
       wasCold = true;
     }
@@ -104,6 +144,7 @@ export function stepServerlessSim(prev: ServerlessSimState, dtSec: number): Serv
     const neededCrContainers = Math.ceil(neededLambdaEnvs / Math.max(1, prev.config.cloudRunConcurrency));
     if (neededCrContainers > cloudRunWarmContainers) {
       cloudRunColdStarts += 1;
+      crColdThisTick += 1;
       cloudRunWarmContainers = neededCrContainers;
     }
 
@@ -125,7 +166,7 @@ export function stepServerlessSim(prev: ServerlessSimState, dtSec: number): Serv
     cloudRunWarmContainers = Math.max(activeCr, cloudRunWarmContainers - 1);
   }
 
-  return {
+  const nextBase: ServerlessSimState = {
     config: prev.config,
     timeSec,
     nextReqId,
@@ -137,6 +178,40 @@ export function stepServerlessSim(prev: ServerlessSimState, dtSec: number): Serv
     lambdaColdStarts,
     cloudRunColdStarts,
     totalRequests,
+    lambdaMonthlyHistory: prev.lambdaMonthlyHistory,
+    cloudRunMonthlyHistory: prev.cloudRunMonthlyHistory,
+    coldStartTickHistory: prev.coldStartTickHistory,
+    events: prev.events,
+    nextEventId: prev.nextEventId,
+  };
+
+  const sum = getServerlessSummary(nextBase);
+  const events = [...prev.events];
+  let nextEventId = prev.nextEventId;
+  if (coldThisTick >= 3) {
+    events.unshift({
+      id: nextEventId++,
+      timeSec,
+      kind: "error",
+      text: `AWS Lambda triggered ${coldThisTick} simultaneous 1:1 cold starts (+280ms each)`,
+    });
+  }
+  if (crColdThisTick > 0) {
+    events.unshift({
+      id: nextEventId++,
+      timeSec,
+      kind: "info",
+      text: `Cloud Run spun up ${crColdThisTick} container(s) handling up to ${prev.config.cloudRunConcurrency} concurrent reqs each`,
+    });
+  }
+
+  return {
+    ...nextBase,
+    lambdaMonthlyHistory: [...prev.lambdaMonthlyHistory, Math.round(sum.lambdaMonthlyUSD)].slice(-60),
+    cloudRunMonthlyHistory: [...prev.cloudRunMonthlyHistory, Math.round(sum.cloudRunMonthlyUSD)].slice(-60),
+    coldStartTickHistory: [...prev.coldStartTickHistory, coldThisTick].slice(-60),
+    events: events.slice(0, 14),
+    nextEventId,
   };
 }
 

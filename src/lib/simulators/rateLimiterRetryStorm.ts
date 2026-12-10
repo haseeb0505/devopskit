@@ -22,6 +22,13 @@ export interface DelayedRetry {
   attempt: number;
 }
 
+export interface RateLimitSimEvent {
+  id: number;
+  timeSec: number;
+  kind: "info" | "warn" | "error" | "success";
+  text: string;
+}
+
 export interface RateLimitSimState {
   config: RateLimitSimConfig;
   timeSec: number;
@@ -39,7 +46,11 @@ export interface RateLimitSimState {
   rejectedCount: number;
   retryAttemptCount: number;
   recentEvents: RequestEvent[];
+  baseRpsHistory: number[];
   effectiveRpsHistory: number[];
+  rejectedTickHistory: number[];
+  events: RateLimitSimEvent[];
+  nextEventId: number;
 }
 
 export interface RateLimitSimMetrics {
@@ -76,12 +87,36 @@ export function createRateLimitSimState(config: RateLimitSimConfig, seed = 77): 
     rejectedCount: 0,
     retryAttemptCount: 0,
     recentEvents: [],
+    baseRpsHistory: [],
     effectiveRpsHistory: [],
+    rejectedTickHistory: [],
+    events: [
+      {
+        id: 1,
+        timeSec: 0,
+        kind: "info",
+        text: `Limiter ready: ${config.algorithm} (${config.limitRps} req/s, burst ${config.burstCapacity}, retry: ${config.retryPolicy})`,
+      },
+    ],
+    nextEventId: 2,
   };
 }
 
 export function triggerRateLimitSpike(state: RateLimitSimState, extraRps = 60): RateLimitSimState {
-  return { ...state, burstRps: Math.min(200, state.burstRps + extraRps) };
+  return {
+    ...state,
+    burstRps: Math.min(200, state.burstRps + extraRps),
+    events: [
+      {
+        id: state.nextEventId,
+        timeSec: state.timeSec,
+        kind: "warn" as const,
+        text: `Traffic spike: +${extraRps} req/s injected (${state.config.retryPolicy} retry policy active)`,
+      },
+      ...state.events,
+    ].slice(0, 14),
+    nextEventId: state.nextEventId + 1,
+  };
 }
 
 export function stepRateLimitSim(prev: RateLimitSimState, dtSec: number): RateLimitSimState {
@@ -99,6 +134,7 @@ export function stepRateLimitSim(prev: RateLimitSimState, dtSec: number): RateLi
   let acceptedCount = prev.acceptedCount;
   let rejectedCount = prev.rejectedCount;
   let retryAttemptCount = prev.retryAttemptCount;
+  let rejectedThisTick = 0;
   const recentEvents = [...prev.recentEvents];
 
   // Extract due retries from retryQueue
@@ -148,6 +184,7 @@ export function stepRateLimitSim(prev: RateLimitSimState, dtSec: number): RateLi
       recentEvents.push({ id: nextId++, status: "ok", timeSec });
     } else {
       rejectedCount++;
+      rejectedThisTick++;
       recentEvents.push({ id: nextId++, status: "rejected", timeSec });
       scheduleRetry(0);
     }
@@ -162,13 +199,34 @@ export function stepRateLimitSim(prev: RateLimitSimState, dtSec: number): RateLi
       recentEvents.push({ id: nextId++, status: "retry-ok", timeSec });
     } else {
       rejectedCount++;
+      rejectedThisTick++;
       recentEvents.push({ id: nextId++, status: "retry-rejected", timeSec });
       scheduleRetry(retry.attempt);
     }
   }
 
   const effectiveRps = dtSec > 0 ? Math.round((newFresh + retriesToRun.length) / dtSec) : Math.round(baseRps);
-  const effectiveRpsHistory = [...prev.effectiveRpsHistory, effectiveRps].slice(-40);
+  const baseRpsHistory = [...prev.baseRpsHistory, Math.round(baseRps)].slice(-60);
+  const effectiveRpsHistory = [...prev.effectiveRpsHistory, effectiveRps].slice(-60);
+  const rejectedTickHistory = [...prev.rejectedTickHistory, rejectedThisTick].slice(-60);
+
+  const events = [...prev.events];
+  let nextEventId = prev.nextEventId;
+  if (rejectedThisTick >= 6 && prev.config.retryPolicy === "immediate-storm") {
+    events.unshift({
+      id: nextEventId++,
+      timeSec,
+      kind: "error",
+      text: `Retry storm amplifying load: ${rejectedThisTick} reqs rejected (429) — ${remainingRetries.length} retries queued`,
+    });
+  } else if (prev.retryQueue.length >= 10 && remainingRetries.length === 0) {
+    events.unshift({
+      id: nextEventId++,
+      timeSec,
+      kind: "success",
+      text: `Retry queue fully drained — bucket recovering cleanly`,
+    });
+  }
 
   return {
     config: prev.config,
@@ -184,7 +242,11 @@ export function stepRateLimitSim(prev: RateLimitSimState, dtSec: number): RateLi
     rejectedCount,
     retryAttemptCount,
     recentEvents: recentEvents.slice(-48),
+    baseRpsHistory,
     effectiveRpsHistory,
+    rejectedTickHistory,
+    events: events.slice(0, 14),
+    nextEventId,
   };
 }
 
