@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Brain, Play } from "lucide-react";
+import { siteConfig } from "@/config/site";
 import { tools } from "@/config/tools";
 import { SIMULATORS } from "@/config/simulators";
 import { POPULAR_MODELS } from "@/lib/calculators/vllmHardware";
 import HomeCatalog from "@/components/home/HomeCatalog";
+
+export const metadata: Metadata = {
+  alternates: { canonical: siteConfig.url },
+};
 
 export default function HomePage() {
   const featuredModels = POPULAR_MODELS.filter((m) =>

@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "About Us — Mission & Architecture",
   description:
     "Learn about DevOpsKit, our privacy-first mission, and why our Cloud FinOps & AI engineering calculators run 100% client-side in your browser.",
+  alternates: { canonical: `${siteConfig.url}/about` },
 };
 
 export default function AboutPage() {

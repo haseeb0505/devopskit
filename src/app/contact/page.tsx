@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Contact Us & Rate Card Inquiries",
   description:
     "Get in touch with the DevOpsKit engineering team for tool feedback, pricing updates, or bug reports.",
+  alternates: { canonical: `${siteConfig.url}/contact` },
 };
 
 export default function ContactPage() {

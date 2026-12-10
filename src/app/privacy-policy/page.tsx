@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Privacy Policy — Zero Client Data Collection",
   description:
     "Privacy Policy for DevOpsKit. Learn about our client-side processing, Google AdSense cookie disclosures, and data protection practices.",
+  alternates: { canonical: `${siteConfig.url}/privacy-policy` },
 };
 
 export default function PrivacyPolicyPage() {

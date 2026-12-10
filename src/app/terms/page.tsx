@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Terms of Service & Cost Estimation Disclaimer",
   description:
     "Terms of service, usage guidelines, and financial estimation disclaimers for DevOpsKit tools.",
+  alternates: { canonical: `${siteConfig.url}/terms` },
 };
 
 export default function TermsPage() {
