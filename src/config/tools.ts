@@ -41,6 +41,8 @@ export interface Tool {
   icon: LucideIcon;
   /** Slugs of topically related tools, most relevant first */
   related: string[];
+  /** Paired interactive simulator slug from src/config/simulators.ts */
+  simulatorSlug?: string;
   /** Show in the footer link list */
   footer?: boolean;
 }
@@ -68,6 +70,7 @@ export const tools: Tool[] = [
     highlight: "VRAM, KV cache & GPU breakeven",
     icon: Brain,
     related: ["llm-api-cost-calculator", "prompt-caching-calculator", "deepseek-r1-vs-openai-o1-cost"],
+    simulatorSlug: "llm-kv-cache-batching",
   },
   {
     slug: "gpt-4o-vs-claude-3-7-sonnet-cost",
@@ -165,6 +168,7 @@ export const tools: Tool[] = [
     highlight: "Uncover S3 traps & fck-nat ROI",
     icon: Network,
     related: ["cloud-egress-cost-calculator", "aws-lambda-pricing-calculator", "cloud-sql-storage-calculator"],
+    simulatorSlug: "aws-nat-gateway-flow",
   },
   {
     slug: "k8s-karpenter-bin-packing-simulator",
@@ -178,6 +182,7 @@ export const tools: Tool[] = [
     highlight: "Karpenter vs CA cost delta",
     icon: Box,
     related: ["k8s-node-bin-packing", "cloud-egress-cost-calculator", "aws-nat-gateway-cost-auditor"],
+    simulatorSlug: "k8s-autoscaling",
   },
   {
     slug: "aws-lambda-pricing-calculator",
@@ -191,6 +196,7 @@ export const tools: Tool[] = [
     highlight: "x86 vs Graviton savings",
     icon: Zap,
     related: ["cloud-run-vs-lambda-cost", "aws-nat-gateway-cost-auditor", "api-rate-limit-calculator"],
+    simulatorSlug: "serverless-concurrency",
     footer: true,
   },
   {
@@ -205,6 +211,7 @@ export const tools: Tool[] = [
     highlight: "Concurrency impact analysis",
     icon: Server,
     related: ["aws-lambda-pricing-calculator", "cloud-egress-cost-calculator", "api-rate-limit-calculator"],
+    simulatorSlug: "serverless-concurrency",
     footer: true,
   },
   {
@@ -247,6 +254,7 @@ export const tools: Tool[] = [
     highlight: "Eliminate idle node waste",
     icon: Cloud,
     related: ["k8s-karpenter-bin-packing-simulator", "cloud-sql-storage-calculator", "aws-nat-gateway-cost-auditor"],
+    simulatorSlug: "k8s-autoscaling",
     footer: true,
   },
 
@@ -302,6 +310,7 @@ export const tools: Tool[] = [
     highlight: "Concurrency & burst planning",
     icon: Zap,
     related: ["aws-lambda-pricing-calculator", "cron-expression-tester", "json-payload-size-calculator"],
+    simulatorSlug: "rate-limiter-retry-storm",
   },
 ];
 

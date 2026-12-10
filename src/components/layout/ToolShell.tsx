@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronRight, Play } from "lucide-react";
 import ToolSidebar from "./ToolSidebar";
 import RelatedTools from "./RelatedTools";
+import { getTool } from "@/config/tools";
+import { SIMULATORS, simulatorHref } from "@/config/simulators";
 
 interface BreadcrumbItem {
   name: string;
@@ -29,6 +31,9 @@ export default function ToolShell({
   badge = "Client-Side Tool",
   children,
 }: ToolShellProps) {
+  const pairedSimSlug = slug ? getTool(slug)?.simulatorSlug : undefined;
+  const pairedSim = pairedSimSlug ? SIMULATORS.find((s) => s.slug === pairedSimSlug) : undefined;
+
   return (
     <div className="py-8 sm:py-12 bg-slate-50 min-h-screen">
       <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -68,6 +73,19 @@ export default function ToolShell({
               <p className="text-base text-slate-600 max-w-3xl leading-relaxed">
                 {description}
               </p>
+
+              {pairedSim && (
+                <div className="mt-4">
+                  <Link
+                    href={simulatorHref(pairedSim.slug)}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-blue-600 text-white text-xs font-semibold transition-colors"
+                  >
+                    <Play className="h-3 w-3" />
+                    <span>Watch it live: {pairedSim.title} Simulator</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              )}
             </div>
 
             {/* Main Content Area */}
