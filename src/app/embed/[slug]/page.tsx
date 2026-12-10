@@ -5,6 +5,8 @@ import { siteConfig } from "@/config/site";
 import KvCacheBatchingSimulator from "@/components/simulators/KvCacheBatchingSimulator";
 import NatGatewayPacketSimulator from "@/components/simulators/NatGatewayPacketSimulator";
 import K8sAutoscalingSimulator from "@/components/simulators/K8sAutoscalingSimulator";
+import ServerlessConcurrencySimulator from "@/components/simulators/ServerlessConcurrencySimulator";
+import RateLimiterRetryStormSimulator from "@/components/simulators/RateLimiterRetryStormSimulator";
 import VllmHardwareProfiler from "@/components/tools/VllmHardwareProfiler";
 import AwsLambdaPricingCalculator from "@/components/tools/AwsLambdaPricingCalculator";
 import NatGatewayAuditor from "@/components/tools/NatGatewayAuditor";
@@ -41,6 +43,10 @@ function renderWidget(slug: string) {
       return <NatGatewayPacketSimulator />;
     case "k8s-autoscaling":
       return <K8sAutoscalingSimulator />;
+    case "serverless-concurrency":
+      return <ServerlessConcurrencySimulator />;
+    case "rate-limiter-retry-storm":
+      return <RateLimiterRetryStormSimulator />;
     case "vllm-gpu-hardware-profiler":
       return <VllmHardwareProfiler />;
     case "aws-lambda-pricing-calculator":

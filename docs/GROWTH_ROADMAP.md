@@ -32,10 +32,10 @@
 | 1 | **LLM Continuous Batching & KV Cache** | `/simulators/llm-kv-cache-batching` | **Live** (dark/light canvas + `/vram` deep links) | `$/1M output tokens` | vLLM Profiler + `/vram` | `r/LocalLLaMA`, X |
 | 2 | **AWS NAT Gateway & VPC Egress Flow** | `/simulators/aws-nat-gateway-flow` | **Live** (dark/light canvas + embeddable) | Live `$/mo` egress leak | NAT Gateway Auditor | `r/aws`, Dev.to |
 | 3 | **Kubernetes Autoscaling (Karpenter vs CA)** | `/simulators/k8s-autoscaling` | **Live** (side-by-side race + dark/light canvas) | `$/mo` & idle waste | K8s Bin Packing + Karpenter | `r/kubernetes`, `r/devops` |
-| 4 | **Serverless Concurrency (Lambda vs Cloud Run)** | `/simulators/serverless-concurrency` | Planned | Live `$/mo` during spikes | Lambda + Cloud Run calc | `r/aws`, `r/googlecloud` |
+| 4 | **Serverless Concurrency (Lambda vs Cloud Run)** | `/simulators/serverless-concurrency` | **Live** (1:1 vs multi-conc + cold starts) | Live `$/mo` during spikes | Lambda + Cloud Run calc | `r/aws`, `r/googlecloud` |
 | 5 | **Prompt Caching & Prefix Invalidation** | `/simulators/prompt-caching-flow` | Planned | `$/1M input tokens` | Prompt Caching calc | `r/LocalLLaMA`, X |
 | 6 | **CDN & Cloud Egress Cache-Hit Flow** | `/simulators/cdn-egress-flow` | Planned | Live `$/mo` egress bill | Cloud Egress calc | `r/devops`, Show HN |
-| 7 | **API Rate Limiter & Retry Storm** | `/simulators/rate-limiter-retry-storm` | Planned | Wasted compute `$` | Rate Limit calc | `r/programming`, Show HN |
+| 7 | **API Rate Limiter & Retry Storm** | `/simulators/rate-limiter-retry-storm` | **Live** (token bucket + retry storm) | Wasted 429 API GW `$` | Rate Limit calc | `r/programming`, Show HN |
 | 8 | **Multi-AZ Load Balancing & Cross-AZ Tax** | `/simulators/multi-az-cross-az-tax` | Planned | Hidden `$0.02/GB` tax | NAT + Egress calcs | `r/aws`, `r/devops` |
 
 ---
@@ -46,7 +46,7 @@
 - [ ] Re-submit `sitemap.xml` in Google Search Console (after Phase 0 + Phase 1 + Simulators deploy)
 - [ ] Request indexing for `/tools/aws-lambda-pricing-calculator`
 - [ ] Request indexing for `/simulators/llm-kv-cache-batching` and `/vram`
-- [ ] Request indexing for `/simulators/aws-nat-gateway-flow` and `/simulators/k8s-autoscaling`
+- [ ] Request indexing for `/simulators/aws-nat-gateway-flow`, `/simulators/k8s-autoscaling`, `/simulators/serverless-concurrency`, and `/simulators/rate-limiter-retry-storm`
 
 ### Weekly Launch Calendar
 - [ ] **Wave 1 (`r/LocalLLaMA` + X):** LLM Continuous Batching & KV Cache Simulator + 12×8 `/vram` Guides

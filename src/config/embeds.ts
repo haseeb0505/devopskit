@@ -30,6 +30,20 @@ export const EMBED_REGISTRY: Record<string, EmbedMeta> = {
     canonicalPath: "/simulators/k8s-autoscaling",
     defaultHeight: 880,
   },
+  "serverless-concurrency": {
+    slug: "serverless-concurrency",
+    title: "Serverless Concurrency Simulator (Lambda vs Cloud Run)",
+    badge: "Live Simulator",
+    canonicalPath: "/simulators/serverless-concurrency",
+    defaultHeight: 860,
+  },
+  "rate-limiter-retry-storm": {
+    slug: "rate-limiter-retry-storm",
+    title: "API Rate Limiter & Retry Storm Simulator",
+    badge: "Live Simulator",
+    canonicalPath: "/simulators/rate-limiter-retry-storm",
+    defaultHeight: 860,
+  },
   "vllm-gpu-hardware-profiler": {
     slug: "vllm-gpu-hardware-profiler",
     title: "vLLM GPU Hardware & VRAM Profiler",

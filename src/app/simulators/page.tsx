@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Cpu, Activity, Network, Gauge, Box } from "lucide-react";
+import { ArrowRight, Cpu, Activity, Network, Gauge, Box, Server } from "lucide-react";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -119,28 +119,64 @@ export default function SimulatorsIndexPage() {
             </div>
           </Link>
 
+          {/* Live Simulator #4 */}
           <Link
-            href="/tools/api-rate-limit-calculator"
-            className="p-6 rounded-2xl border border-slate-200 bg-white/80 hover:border-slate-300 transition-all flex flex-col justify-between"
+            href="/simulators/serverless-concurrency"
+            className="group p-6 rounded-2xl border-2 border-amber-200 bg-white hover:border-amber-400 hover:shadow-md transition-all flex flex-col justify-between"
           >
             <div>
               <div className="flex items-center justify-between mb-3">
-                <div className="h-10 w-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600">
-                  <Gauge className="h-5 w-5" />
+                <div className="h-10 w-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
+                  <Server className="h-5 w-5" />
                 </div>
-                <span className="text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                  Planned • Calculator Live
+                <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  LIVE NOW
                 </span>
               </div>
-              <h2 className="text-lg font-bold text-slate-900 mb-2">
-                Rate Limiter &amp; Retry Storm Simulator
+              <h2 className="text-xl font-bold text-slate-900 group-hover:text-amber-700 transition-colors mb-2">
+                Serverless Concurrency: Lambda vs Cloud Run
               </h2>
               <p className="text-sm text-slate-600 leading-relaxed mb-4">
-                Token bucket, leaky bucket, and sliding window under traffic spikes — plus exponential backoff vs. retry
-                storms and wasted compute spend.
+                Watch AWS Lambda 1:1 execution environments and cold starts race Google Cloud Run multi-request
+                containers under traffic bursts with live <strong>$/month</strong> telemetry.
               </p>
             </div>
-            <span className="text-xs font-mono text-blue-600 font-semibold">Open Rate Limit Calculator →</span>
+            <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
+              <span className="text-amber-700 font-medium">Cold Starts • 1:1 vs Multi-Conc</span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold group-hover:bg-amber-700 transition-colors">
+                Launch Simulator <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </div>
+          </Link>
+
+          {/* Live Simulator #5 (Rate Limiter & Retry Storm) */}
+          <Link
+            href="/simulators/rate-limiter-retry-storm"
+            className="group p-6 rounded-2xl border-2 border-rose-200 bg-white hover:border-rose-400 hover:shadow-md transition-all flex flex-col justify-between"
+          >
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <div className="h-10 w-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600">
+                  <Gauge className="h-5 w-5" />
+                </div>
+                <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  LIVE NOW
+                </span>
+              </div>
+              <h2 className="text-xl font-bold text-slate-900 group-hover:text-rose-700 transition-colors mb-2">
+                API Rate Limiter &amp; Retry Storm Simulator
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed mb-4">
+                Token bucket &amp; sliding window under traffic spikes — trigger an immediate retry storm vs.
+                exponential backoff + jitter and measure wasted 429 API Gateway <strong>$/month</strong>.
+              </p>
+            </div>
+            <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
+              <span className="text-rose-700 font-medium">Token Bucket • Retry Storm • Jitter</span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold group-hover:bg-rose-700 transition-colors">
+                Launch Simulator <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </div>
           </Link>
         </section>
       </div>
