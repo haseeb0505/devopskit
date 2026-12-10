@@ -144,3 +144,18 @@
   - Publish Blog Articles #4–#6 (Prompt Caching Timestamp Bug, Cloudflare R2 vs S3 Egress Purge Stampede, Karpenter vs CA Bin-Packing) with bespoke 16:9 hero art.
   - At Day 30, export GSC queries ranking positions **5–20** and expand those exact pages with targeted H2s + atomic answer blocks to climb into top 3.
   - Note: Skip `llms.txt` chasing (300k-domain SE Ranking study proved zero measurable AI search lift).
+
+---
+
+## 5. Monetization & AdSense Readiness Playbook
+
+### Google AdSense Pre-Flight Gate (Avoid "Low Value Content" Rejections)
+> **Rule:** Do NOT apply for AdSense until all 3 gates below are met (applying early on a tool site with near-zero traffic triggers repeated automated rejections).
+- [ ] **Editorial Depth:** Publish **10–15 deep FinOps/AI engineering articles** in `/blog` (currently 3 live) so the editorial-to-programmatic ratio looks unmistakably like an engineering publication rather than a thin calculator site.
+- [ ] **Organic Traffic Baseline:** Wait for steady daily Google search visits (~50–100+ visits/day in GSC + Cloudflare Web Analytics, typically 4–8 weeks post-launch & indexing).
+- [ ] **Compliance Hygiene:** Keep `/embed/*` permanently `noindex` and ad-free (done); verify `/about`, `/contact`, `/privacy-policy`, `/terms`, and `public/ads.txt` are live before applying.
+
+### Higher-ROI Developer Monetization Tracks (Alongside or Instead of AdSense)
+Because 40–60% of engineers use ad-blockers and dev-tool AdSense RPM averages \$3–\$10:
+- [ ] **Dev-Native Privacy-First Ad Networks:** Apply to **EthicalAds** (`ethicalads.io`, zero-cookie, built for DevOps/dev docs) and **Carbon Ads** (`carbonads.net`, clean single-ad unit, 2–4× higher RPM than AdSense) once monthly traffic scales.
+- [ ] **Cloud & GPU Affiliate Links (Zero Approval Gate):** Add transparent, contextual *"Rent this GPU on RunPod / Vast.ai / DigitalOcean"* CTAs on the 106 `/vram` pages and `/tools/vllm-gpu-hardware-profiler` (with clear affiliate disclosure in footer/privacy policy). 5 GPU referrals can out-earn 5,000+ AdSense impressions.
