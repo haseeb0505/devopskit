@@ -16,6 +16,13 @@ export const EMBED_REGISTRY: Record<string, EmbedMeta> = {
     canonicalPath: "/simulators/llm-kv-cache-batching",
     defaultHeight: 860,
   },
+  "aws-nat-gateway-flow": {
+    slug: "aws-nat-gateway-flow",
+    title: "AWS NAT Gateway & VPC Egress Packet-Flow Simulator",
+    badge: "Live Simulator",
+    canonicalPath: "/simulators/aws-nat-gateway-flow",
+    defaultHeight: 860,
+  },
   "vllm-gpu-hardware-profiler": {
     slug: "vllm-gpu-hardware-profiler",
     title: "vLLM GPU Hardware & VRAM Profiler",

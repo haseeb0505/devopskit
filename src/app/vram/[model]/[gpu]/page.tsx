@@ -239,13 +239,21 @@ export default async function ModelOnGpuPage({
                 Includes 8k baseline FP8 KV cache + 2 GiB/GPU CUDA runtime overhead at 90% VRAM utilization.
               </p>
             </div>
-            <Link
-              href={`/tools/vllm-gpu-hardware-profiler?model=${model.id}&gpu=${gpu.id}&prec=${recommended.precision}&tp=${recGpus}`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition-colors w-fit"
-            >
-              <Zap className="h-3.5 w-3.5" />
-              Open in Interactive Profiler
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href={`/simulators/llm-kv-cache-batching?model=${model.id}&gpu=${gpu.id}&prec=${recommended.precision}&tp=${recGpus}`}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors w-fit"
+              >
+                <Zap className="h-3.5 w-3.5" />
+                Simulate Live →
+              </Link>
+              <Link
+                href={`/tools/vllm-gpu-hardware-profiler?model=${model.id}&gpu=${gpu.id}&prec=${recommended.precision}&tp=${recGpus}`}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition-colors w-fit"
+              >
+                Open in Profiler
+              </Link>
+            </div>
           </div>
 
           <div className="overflow-x-auto">

@@ -12,12 +12,17 @@ import {
   DollarSign,
   Activity,
   Cpu,
+  Moon,
+  Sun,
 } from "lucide-react";
 import {
   POPULAR_MODELS,
   GPUS,
+  getModelById,
+  getGpuById,
   type PrecisionFormat,
 } from "@/lib/calculators/vllmHardware";
+import { getNumericParam, getParam } from "@/hooks/useQueryParams";
 import {
   createKvSimState,
   stepKvSim,
@@ -102,6 +107,34 @@ export default function KvCacheBatchingSimulator() {
   });
   const [running, setRunning] = useState<boolean>(true);
   const [speed, setSpeed] = useState<number>(1);
+  const [darkCanvas, setDarkCanvas] = useState<boolean>(true);
+
+  // Support deep links from /vram/{model}/{gpu} pages
+  useEffect(() => {
+    const m = getParam("model", "");
+    const g = getParam("gpu", "");
+    const p = getParam("prec", "");
+    const tp = getNumericParam("tp", 0);
+    if (!m && !g && !p && !tp) return;
+
+    setConfig((prev) => {
+      const next: KvSimConfig = {
+        ...prev,
+        modelId: m && getModelById(m) ? m : prev.modelId,
+        gpuId: g && getGpuById(g) ? g : prev.gpuId,
+        precision:
+          p === "fp16" || p === "fp8" || p === "awq-4bit" || p === "gptq-4bit" || p === "gguf-q4"
+            ? p
+            : prev.precision,
+        tensorParallel: [1, 2, 4, 8].includes(tp) ? tp : prev.tensorParallel,
+      };
+      let fresh = createKvSimState(next, 42);
+      fresh = injectTrafficSpike(fresh, 6);
+      for (let i = 0; i < 5; i++) fresh = stepKvSim(fresh, 0.25);
+      setSim(fresh);
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     if (!running) return;
@@ -192,6 +225,15 @@ export default function KvCacheBatchingSimulator() {
               </button>
             ))}
           </div>
+          <button
+            type="button"
+            onClick={() => setDarkCanvas((d) => !d)}
+            className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200"
+            title="Toggle dark/light simulator canvas"
+          >
+            {darkCanvas ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5 text-blue-300" />}
+            <span>{darkCanvas ? "Light" : "Dark"}</span>
+          </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -296,24 +338,34 @@ export default function KvCacheBatchingSimulator() {
       {/* Main Visual Stage: VRAM Block Grid + Active Batch Lanes */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: 96-Block PagedAttention GPU VRAM Map */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div
+          className={`lg:col-span-7 rounded-2xl border p-5 space-y-4 transition-colors ${
+            darkCanvas
+              ? "bg-[#0b1120] border-slate-800 text-slate-100 shadow-lg"
+              : "bg-white border-slate-200 text-slate-900"
+          }`}
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className={`text-base font-bold ${darkCanvas ? "text-white" : "text-slate-900"}`}>
                 Live GPU VRAM Map ({metrics.totalVramGiB} GiB — PagedAttention Blocks)
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className={`text-xs ${darkCanvas ? "text-slate-400" : "text-slate-500"}`}>
                 Weights: {metrics.weightsGiB} GiB • CUDA: {metrics.cudaOverheadGiB} GiB • Free KV pool:{" "}
                 {metrics.kvBudgetGiB} GiB (~{metrics.tokensPerBlock.toLocaleString()} tok/block)
               </p>
             </div>
-            <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+            <span
+              className={`text-xs font-mono px-2 py-0.5 rounded ${
+                darkCanvas ? "bg-slate-800 text-cyan-300 border border-slate-700" : "bg-slate-100 text-slate-700"
+              }`}
+            >
               t = {sim.timeSec.toFixed(1)}s
             </span>
           </div>
 
           {metrics.isOomConfig ? (
-            <div className="p-6 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm">
+            <div className="p-6 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-200 text-sm">
               <strong>Out of Memory (OOM):</strong> Model weights ({metrics.weightsGiB} GiB) + CUDA overhead exceed{" "}
               {metrics.totalVramGiB} GiB VRAM. Switch to 4-bit quantization, a larger GPU, or increase Tensor Parallelism.
             </div>
@@ -325,7 +377,9 @@ export default function KvCacheBatchingSimulator() {
                     <div
                       key={idx}
                       title="Static model weights & CUDA runtime"
-                      className="h-6 rounded bg-slate-800 border border-slate-700"
+                      className={`h-6 rounded border ${
+                        darkCanvas ? "bg-slate-800 border-slate-700" : "bg-slate-800 border-slate-700"
+                      }`}
                     />
                   );
                 }
@@ -334,7 +388,9 @@ export default function KvCacheBatchingSimulator() {
                     <div
                       key={idx}
                       title={`Request #${cell.requestId} KV cache block`}
-                      className={`h-6 rounded ${REQ_COLORS[(cell.colorIndex ?? 0) % REQ_COLORS.length]} transition-colors duration-150`}
+                      className={`h-6 rounded ${REQ_COLORS[(cell.colorIndex ?? 0) % REQ_COLORS.length]} ${
+                        darkCanvas ? "shadow-[0_0_8px_rgba(56,189,248,0.35)]" : ""
+                      } transition-colors duration-150`}
                     />
                   );
                 }
@@ -343,10 +399,10 @@ export default function KvCacheBatchingSimulator() {
                     <div
                       key={idx}
                       title={`Request #${cell.requestId} finished, still holding KV block (static batching waste)`}
-                      className="h-6 rounded bg-amber-300 border border-amber-500 opacity-85"
+                      className="h-6 rounded bg-amber-400 border border-amber-500 opacity-90"
                       style={{
                         backgroundImage:
-                          "repeating-linear-gradient(45deg, transparent, transparent 3px, rgba(180,83,9,0.35) 3px, rgba(180,83,9,0.35) 6px)",
+                          "repeating-linear-gradient(45deg, transparent, transparent 3px, rgba(120,53,15,0.45) 3px, rgba(120,53,15,0.45) 6px)",
                       }}
                     />
                   );
@@ -355,7 +411,9 @@ export default function KvCacheBatchingSimulator() {
                   <div
                     key={idx}
                     title="Free KV cache block"
-                    className="h-6 rounded bg-slate-100 border border-dashed border-slate-300"
+                    className={`h-6 rounded border border-dashed ${
+                      darkCanvas ? "bg-slate-900/80 border-slate-700/80" : "bg-slate-100 border-slate-300"
+                    }`}
                   />
                 );
               })}
@@ -363,9 +421,9 @@ export default function KvCacheBatchingSimulator() {
           )}
 
           {/* Legend */}
-          <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-600 pt-1">
+          <div className={`flex flex-wrap items-center gap-4 text-[11px] pt-1 ${darkCanvas ? "text-slate-300" : "text-slate-600"}`}>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded bg-slate-800 inline-block" /> Weights ({metrics.weightBlocks} blk)
+              <span className="h-3 w-3 rounded bg-slate-800 border border-slate-600 inline-block" /> Weights ({metrics.weightBlocks} blk)
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-3 w-3 rounded bg-blue-500 inline-block" /> Active KV ({metrics.kvBlocksUsed} blk)
@@ -374,19 +432,29 @@ export default function KvCacheBatchingSimulator() {
               <span className="h-3 w-3 rounded bg-amber-400 border border-amber-600 inline-block" /> Static Bubble Waste ({metrics.kvBlocksWasted} blk)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded bg-slate-100 border border-dashed border-slate-400 inline-block" /> Free KV
+              <span className={`h-3 w-3 rounded border border-dashed inline-block ${darkCanvas ? "bg-slate-900 border-slate-600" : "bg-slate-100 border-slate-400"}`} /> Free KV
             </span>
           </div>
         </div>
 
         {/* Right: Active Batch Lanes */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between space-y-4">
+        <div
+          className={`lg:col-span-5 rounded-2xl border p-5 flex flex-col justify-between space-y-4 transition-colors ${
+            darkCanvas
+              ? "bg-[#0b1120] border-slate-800 text-slate-100 shadow-lg"
+              : "bg-white border-slate-200 text-slate-900"
+          }`}
+        >
           <div>
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className={`text-base font-bold ${darkCanvas ? "text-white" : "text-slate-900"}`}>
                 Active Batch ({sim.running.length} / {config.maxBatchSize})
               </h2>
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold">
+              <span
+                className={`text-[11px] font-mono px-2 py-0.5 rounded font-semibold ${
+                  darkCanvas ? "bg-blue-500/20 text-blue-300 border border-blue-500/30" : "bg-blue-50 text-blue-700"
+                }`}
+              >
                 {config.batchingMode === "continuous" ? "Continuous (vLLM)" : "Static Batching"}
               </span>
             </div>
@@ -402,19 +470,19 @@ export default function KvCacheBatchingSimulator() {
                   return (
                     <div key={req.id} className="text-xs space-y-1">
                       <div className="flex items-center justify-between font-mono text-[11px]">
-                        <span className="flex items-center gap-1.5 text-slate-700 font-semibold">
+                        <span className={`flex items-center gap-1.5 font-semibold ${darkCanvas ? "text-slate-200" : "text-slate-700"}`}>
                           <span className={`h-2.5 w-2.5 rounded-full ${REQ_COLORS[req.colorIndex % REQ_COLORS.length]}`} />
                           #{req.id} ({req.promptTokens}p + {Math.floor(req.generatedTokens)}/{req.targetOutputTokens}g)
                         </span>
                         {req.parked ? (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">
-                            STALLED (WAITING)
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 font-semibold">
+                            STALLED
                           </span>
                         ) : (
-                          <span className="text-slate-500">{pct}%</span>
+                          <span className={darkCanvas ? "text-slate-400" : "text-slate-500"}>{pct}%</span>
                         )}
                       </div>
-                      <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                      <div className={`h-2 rounded-full overflow-hidden ${darkCanvas ? "bg-slate-800" : "bg-slate-100"}`}>
                         <div
                           className={`h-full transition-all duration-150 ${
                             req.parked ? "bg-amber-400" : REQ_COLORS[req.colorIndex % REQ_COLORS.length]
@@ -434,9 +502,13 @@ export default function KvCacheBatchingSimulator() {
             )}
           </div>
 
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-mono">
-            <span>Waiting queue: <strong className="text-slate-800">{sim.queue.length}</strong></span>
-            <span>Output: <strong className="text-slate-800">{metrics.totalOutputTokens.toLocaleString()} tok</strong></span>
+          <div
+            className={`pt-3 border-t flex items-center justify-between text-xs font-mono ${
+              darkCanvas ? "border-slate-800 text-slate-400" : "border-slate-100 text-slate-500"
+            }`}
+          >
+            <span>Waiting queue: <strong className={darkCanvas ? "text-white" : "text-slate-800"}>{sim.queue.length}</strong></span>
+            <span>Output: <strong className={darkCanvas ? "text-white" : "text-slate-800"}>{metrics.totalOutputTokens.toLocaleString()} tok</strong></span>
           </div>
         </div>
       </div>
@@ -604,15 +676,26 @@ export default function KvCacheBatchingSimulator() {
         </div>
       </div>
 
-      {/* Quick Tip Callout */}
-      <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-blue-900 flex items-start gap-2.5">
-        <Zap className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
-        <p>
-          <strong>Try this experiment:</strong> Start with <em>vLLM Continuous Batching</em> and watch your{" "}
-          <strong>Cost / 1M Output Tokens</strong> drop as batch size climbs. Now toggle to <strong>Static</strong> —
-          watch finished requests lock amber KV blocks while waiting on stragglers, immediately raising your cost per
-          million tokens.
-        </p>
+      {/* Guided "Try this" Experiments */}
+      <div className="p-4 rounded-xl bg-slate-900 text-slate-200 border border-slate-800 text-xs space-y-2">
+        <div className="flex items-center gap-2 font-bold text-cyan-300 uppercase tracking-wider text-[11px] font-mono">
+          <Zap className="h-3.5 w-3.5" />
+          <span>Try these 3 experiments</span>
+        </div>
+        <ul className="grid grid-cols-1 md:grid-cols-3 gap-3 text-slate-300">
+          <li>
+            <strong className="text-white">1. Static bubble tax:</strong> Flip Scheduler to <em>Static</em> — watch
+            fast requests turn amber and hold VRAM while waiting for stragglers, raising $/1M tokens.
+          </li>
+          <li>
+            <strong className="text-white">2. Trigger preemptions:</strong> Click <em>KV Cache Eviction Storm</em>,
+            then hit <em>+12 Spike</em> — watch VRAM hit 100% and evictions climb.
+          </li>
+          <li>
+            <strong className="text-white">3. Double KV headroom:</strong> During an eviction storm, switch{" "}
+            <em>KV Cache Dtype</em> from FP16 to <strong>FP8</strong> and watch preemptions stop instantly.
+          </li>
+        </ul>
       </div>
     </div>
   );

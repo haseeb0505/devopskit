@@ -27,6 +27,7 @@ All calculations execute client-side in the user's browser. Pricing rates are up
 ## Optional & Deep Dive Resources
 
 - [LLM Continuous Batching & KV Cache Simulator](https://devopskit.tools/simulators/llm-kv-cache-batching): Interactive vLLM PagedAttention simulator visualizing continuous vs. static batching, KV cache evictions, and live $/1M output tokens.
+- [AWS NAT Gateway & VPC Egress Packet-Flow Simulator](https://devopskit.tools/simulators/aws-nat-gateway-flow): Interactive VPC packet-flow simulator visualizing S3 Gateway Endpoint ($0/GB), NAT Gateway data processing leaks ($0.045/GB), cross-AZ hairpinning, and fck-nat savings.
 - [LLM VRAM Requirements Directory (12 Models × 8 GPUs)](https://devopskit.tools/vram): Pre-computed FP16, FP8, AWQ INT4, and GGUF Q4 VRAM tables, max context windows, decode tokens/sec, and cloud GPU costs for Qwen3, Llama 4 Scout, DeepSeek R1/V3, Gemma 3, Mistral Small 3, and gpt-oss.
 - [Central Pricing Dataset](https://devopskit.tools/data/pricing.json): Machine-readable JSON pricing tables for AI models and cloud compute.
 - [About & Mission](https://devopskit.tools/about): Architecture and open maintainer information.

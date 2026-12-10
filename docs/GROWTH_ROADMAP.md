@@ -1,0 +1,96 @@
+# DevOpsKit — Living Growth Roadmap, Simulators & Launch Hub
+
+> **Rule for AI agents:** Keep this file up to date whenever features ship, launches go live, or the user mentions a new idea/request while working on another task (log mid-task ideas in the **Inbox / Ideas Backlog** section below so nothing is forgotten).
+
+**Last updated:** 2026-12-10
+
+---
+
+## 1. Completed Milestones
+
+- [x] **Phase 0 (GSC Quick Wins):**
+  - Standalone `/tools/aws-lambda-pricing-calculator` (x86 vs Arm64 tiers, free tier, ephemeral `/tmp`) + two-way links with Cloud Run vs Lambda.
+  - Consolidated Kubernetes bin packing (`/tools/k8s-node-bin-packing` canonical vs `/tools/k8s-karpenter-bin-packing-simulator` differentiated).
+  - Expanded `/tools/prompt-caching-calculator` (7-model matrix, TTLs, write surcharges, breakeven math).
+  - Upgraded `/tools/cloud-egress-cost-calculator` (AWS vs GCP vs Azure title + 1 TB–100 TB comparison).
+  - Stripped duplicate auto-generated boilerplate across 12 tool pages.
+  - Unified tool registry (`src/config/tools.ts`) + `RelatedTools` internal link block + verified Cloudflare Web Analytics Automatic Setup.
+- [x] **Phase 1 (`/vram` Programmatic SEO — 106 static pages):**
+  - 12 current open-weight models (Qwen3 8B/14B/30B-A3B/32B/235B-A22B, gpt-oss 20B/120B, Mistral Small 3 24B, Gemma 3 27B, Llama 3.3 70B, Llama 4 Scout, DeepSeek R1/V3 MLA) × 8 GPUs (RTX 4090/5090, L40S, A100, H100, H200, B200, MI300X).
+  - `/vram` directory + 12 `/vram/[model]` hubs + 93 feasible `/vram/[model]/[gpu]` detail pages.
+- [x] **Embeddable Widgets System:**
+  - Chromeless, ad-free `/embed/[slug]` routes (`noindex, follow`) + 1-click `"Embed"` iframe snippet with DevOpsKit credit link.
+
+---
+
+## 2. Interactive FinOps & AI Infra Simulators (8-Simulator Suite)
+
+**Design standard:** Dark-canvas interactive stage by default + ☀️/🌙 canvas toggle, animated packets/blocks, a **Chaos button**, a **"Try this"** guided experiments card, live **`$/mo` or `$/1M tokens`** bill meter, zero new npm dependencies, pure-TS unit-tested engine, and full static HTML guide + FAQs.
+
+| # | Simulator | Route | Status | Live Bill Moat | Paired Calculator | Launch Channel |
+|---|---|---|---|---|---|---|
+| 1 | **LLM Continuous Batching & KV Cache** | `/simulators/llm-kv-cache-batching` | **Live** (dark/light canvas + `/vram` deep links) | `$/1M output tokens` | vLLM Profiler + `/vram` | `r/LocalLLaMA`, X |
+| 2 | **AWS NAT Gateway & VPC Egress Flow** | `/simulators/aws-nat-gateway-flow` | **Live** (dark/light canvas + embeddable) | Live `$/mo` egress leak | NAT Gateway Auditor | `r/aws`, Dev.to |
+| 3 | **Kubernetes Autoscaling (Karpenter vs CA)** | `/simulators/k8s-autoscaling` | Planned | `$/hr` idle node waste | K8s Bin Packing + Karpenter | `r/kubernetes`, `r/devops` |
+| 4 | **Serverless Concurrency (Lambda vs Cloud Run)** | `/simulators/serverless-concurrency` | Planned | Live `$/mo` during spikes | Lambda + Cloud Run calc | `r/aws`, `r/googlecloud` |
+| 5 | **Prompt Caching & Prefix Invalidation** | `/simulators/prompt-caching-flow` | Planned | `$/1M input tokens` | Prompt Caching calc | `r/LocalLLaMA`, X |
+| 6 | **CDN & Cloud Egress Cache-Hit Flow** | `/simulators/cdn-egress-flow` | Planned | Live `$/mo` egress bill | Cloud Egress calc | `r/devops`, Show HN |
+| 7 | **API Rate Limiter & Retry Storm** | `/simulators/rate-limiter-retry-storm` | Planned | Wasted compute `$` | Rate Limit calc | `r/programming`, Show HN |
+| 8 | **Multi-AZ Load Balancing & Cross-AZ Tax** | `/simulators/multi-az-cross-az-tax` | Planned | Hidden `$0.02/GB` tax | NAT + Egress calcs | `r/aws`, `r/devops` |
+
+---
+
+## 3. Launch Tracker & Ready-to-Post Copy
+
+### GSC & Indexing Checklist
+- [ ] Re-submit `sitemap.xml` in Google Search Console (after Phase 0 + Phase 1 + Simulators deploy)
+- [ ] Request indexing for `/tools/aws-lambda-pricing-calculator`
+- [ ] Request indexing for `/simulators/llm-kv-cache-batching` and `/vram`
+- [ ] Request indexing for `/simulators/aws-nat-gateway-flow` (once live)
+
+### Weekly Launch Calendar
+- [ ] **Wave 1 (`r/LocalLLaMA` + X):** LLM Continuous Batching & KV Cache Simulator + 12×8 `/vram` Guides
+- [ ] **Wave 2 (`r/aws` + X):** AWS NAT Gateway & VPC Egress Packet-Flow Simulator + Auditor
+- [ ] **Wave 3 (Show HN):** DevOpsKit Interactive FinOps Simulators ("Simulate the system, then see the bill")
+- [ ] **Wave 4 (`r/kubernetes` / `r/devops`):** K8s Autoscaling Simulator (Karpenter vs Cluster Autoscaler)
+- [ ] **Week 4 Milestone:** Apply for **Google AdSense** (150+ quality static pages live; keep `/embed/*` permanently ad-free)
+
+### Ready-to-Paste Post: `r/LocalLLaMA` (Wave 1)
+**Title:** `I built an interactive vLLM PagedAttention & continuous batching simulator that shows KV cache evictions + live $/1M output tokens (plus 12×8 VRAM tables for Qwen3, Llama 4, DeepSeek R1, gpt-oss)`
+
+**Body:**
+> After getting great feedback here on the vLLM VRAM profiler last month, I wanted something that actually *shows* why batching and KV cache sizing make or break self-hosted economics.
+>
+> **Simulator:** https://devopskit.tools/simulators/llm-kv-cache-batching
+> **12×8 VRAM Directory:** https://devopskit.tools/vram
+>
+> - 96-block PagedAttention GPU VRAM map (weights, active KV blocks, amber static-batching waste, free KV pool)
+> - Continuous vs. Static batching toggle + `+12 Spike` chaos button + KV Cache Eviction Storm preset
+> - Active-parameter MoE throughput + DeepSeek MLA compressed KV math
+> - 100% client-side, no login, embeddable in blogs/docs. Feedback welcome!
+
+### Ready-to-Paste Post: X / Twitter (Wave 1)
+> **Tweet 1:** Why does self-hosting an LLM cost $13.80/1M tokens at batch=1 and drop to ~$1.30/1M at batch=14 — until KV cache fills up and preemptions wreck latency? Built an interactive vLLM PagedAttention & continuous batching simulator with live $/1M output tokens: https://devopskit.tools/simulators/llm-kv-cache-batching
+>
+> **Tweet 2 (reply):** Also shipped 100+ static VRAM sizing pages for 12 open-weight models (Qwen3, Llama 4 Scout, DeepSeek R1 MLA, Gemma 3, gpt-oss) × 8 GPUs (RTX 5090, H100, H200, B200, MI300X) with FP16/FP8/INT4/GGUF Q4 tables + `vllm serve` flags: https://devopskit.tools/vram
+
+### Ready-to-Paste Post: `r/aws` (Wave 2 — after Simulator #2 deploys)
+**Title:** `I built an interactive AWS NAT Gateway packet-flow simulator so you can watch S3 backups & cross-AZ traffic burn $/mo in real time (and see the S3 Gateway Endpoint fix)`
+
+**Body:**
+> Most AWS teams only discover NAT Gateway traps ($0.045/GB data processing + $32/mo per AZ + $0.02/GB cross-AZ) when the monthly bill arrives.
+>
+> I built a free browser simulator where you can watch packets flow from Private Subnets → NAT Gateway → S3/ECR/Internet with a live `$/month` counter, then toggle **S3 Gateway Endpoint** ($0/GB) or **fck-nat** to watch the bill drop immediately:
+>
+> **Packet-Flow Simulator:** https://devopskit.tools/simulators/aws-nat-gateway-flow
+> **Full Cost Auditor + Terraform Generator:** https://devopskit.tools/tools/aws-nat-gateway-cost-auditor
+>
+> 100% client-side, no AWS credentials needed. Curious what other hidden AWS networking bills trip people up most?
+
+---
+
+## 4. Inbox / Ideas Backlog
+*(Capture any mid-task ideas or user requests here so nothing gets lost.)*
+- Dark/light canvas toggle inside simulators (keep site-wide light for now; revisit site-wide dark mode only if users ask).
+- Quarterly "Cloud Egress & LLM API Pricing Index" link-magnet report (Q1 2027).
+- Automated GitHub Actions pricing sync pipeline (`.github/workflows/pricing-sync.yml`).

@@ -59,29 +59,34 @@ export default function SimulatorsIndexPage() {
             </div>
           </Link>
 
-          {/* Upcoming roadmap cards (no dead links — link to related live calculators) */}
+          {/* Live Simulator #2 */}
           <Link
-            href="/tools/aws-nat-gateway-cost-auditor"
-            className="p-6 rounded-2xl border border-slate-200 bg-white/80 hover:border-slate-300 transition-all flex flex-col justify-between"
+            href="/simulators/aws-nat-gateway-flow"
+            className="group p-6 rounded-2xl border-2 border-indigo-200 bg-white hover:border-indigo-400 hover:shadow-md transition-all flex flex-col justify-between"
           >
             <div>
               <div className="flex items-center justify-between mb-3">
-                <div className="h-10 w-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600">
+                <div className="h-10 w-10 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600">
                   <Network className="h-5 w-5" />
                 </div>
-                <span className="text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                  Next Up • Calculator Live
+                <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  LIVE NOW
                 </span>
               </div>
-              <h2 className="text-lg font-bold text-slate-900 mb-2">
-                AWS NAT Gateway Packet-Flow Simulator
+              <h2 className="text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition-colors mb-2">
+                AWS NAT Gateway &amp; VPC Egress Simulator
               </h2>
               <p className="text-sm text-slate-600 leading-relaxed mb-4">
-                Animated VPC packet flow comparing private subnet → NAT → S3 vs. S3 Gateway Endpoint and cross-AZ hops
-                with a live per-GB cost meter. Use the NAT Gateway Cost Auditor while this simulator is in progress.
+                Animated VPC packet flow comparing Private Subnet → NAT Gateway → S3 ($0.045/GB) vs. S3 Gateway Endpoint
+                ($0/GB), cross-AZ hairpinning, and fck-nat with a live <strong>$/month</strong> bill meter.
               </p>
             </div>
-            <span className="text-xs font-mono text-blue-600 font-semibold">Open NAT Gateway Auditor →</span>
+            <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
+              <span className="text-indigo-600 font-medium">S3 Endpoint • fck-nat • Cross-AZ</span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold group-hover:bg-indigo-700 transition-colors">
+                Launch Simulator <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </div>
           </Link>
 
           <Link

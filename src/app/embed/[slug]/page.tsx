@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { EMBED_REGISTRY } from "@/config/embeds";
 import { siteConfig } from "@/config/site";
 import KvCacheBatchingSimulator from "@/components/simulators/KvCacheBatchingSimulator";
+import NatGatewayPacketSimulator from "@/components/simulators/NatGatewayPacketSimulator";
 import VllmHardwareProfiler from "@/components/tools/VllmHardwareProfiler";
 import AwsLambdaPricingCalculator from "@/components/tools/AwsLambdaPricingCalculator";
 import NatGatewayAuditor from "@/components/tools/NatGatewayAuditor";
@@ -35,6 +36,8 @@ function renderWidget(slug: string) {
   switch (slug) {
     case "llm-kv-cache-batching":
       return <KvCacheBatchingSimulator />;
+    case "aws-nat-gateway-flow":
+      return <NatGatewayPacketSimulator />;
     case "vllm-gpu-hardware-profiler":
       return <VllmHardwareProfiler />;
     case "aws-lambda-pricing-calculator":

@@ -150,13 +150,19 @@ export default async function ModelVramHubPage({
             {model.name} VRAM Requirements &amp; GPU Guide (2026)
           </h1>
           <p className="text-base text-slate-600 max-w-3xl leading-relaxed">{model.summary}</p>
-          <div className="pt-2">
+          <div className="pt-2 flex flex-wrap gap-2.5">
+            <Link
+              href={`/simulators/llm-kv-cache-batching?model=${model.id}`}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors"
+            >
+              <Zap className="h-3.5 w-3.5" />
+              Simulate {model.shortName} Live (KV Cache &amp; $/1M) →
+            </Link>
             <Link
               href={`/tools/vllm-gpu-hardware-profiler?model=${model.id}`}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition-colors"
             >
-              <Zap className="h-3.5 w-3.5" />
-              Customize {model.shortName} Concurrency &amp; Context in vLLM Profiler
+              Open in vLLM Profiler
             </Link>
           </div>
         </header>
