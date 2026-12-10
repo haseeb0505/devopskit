@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronRight, Zap } from "lucide-react";
 import KvCacheBatchingSimulator from "@/components/simulators/KvCacheBatchingSimulator";
@@ -114,7 +115,9 @@ export default function LlmKvCacheBatchingSimulatorPage() {
         </header>
 
         {/* Interactive Simulator */}
-        <KvCacheBatchingSimulator />
+        <Suspense fallback={<div className="h-[520px] rounded-2xl bg-slate-900 animate-pulse" />}>
+          <KvCacheBatchingSimulator />
+        </Suspense>
 
         {/* Static SEO Technical Guide */}
         <article className="pt-12 border-t border-slate-200 text-slate-700 leading-relaxed space-y-8 text-sm max-w-4xl">

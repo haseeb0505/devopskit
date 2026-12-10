@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Play,
   Pause,
@@ -23,7 +24,6 @@ import {
   buildQuantizationTable,
   type PrecisionFormat,
 } from "@/lib/calculators/vllmHardware";
-import { getNumericParam, getParam } from "@/hooks/useQueryParams";
 import {
   createKvSimState,
   stepKvSim,
@@ -99,6 +99,7 @@ const SCENARIOS: { label: string; badge: string; config: KvSimConfig; spike?: nu
 ];
 
 export default function KvCacheBatchingSimulator() {
+  const searchParams = useSearchParams();
   const [config, setConfig] = useState<KvSimConfig>(SCENARIOS[0].config);
   const [sim, setSim] = useState<KvSimState>(() => {
     let s = createKvSimState(SCENARIOS[0].config, 42);
@@ -110,12 +111,12 @@ export default function KvCacheBatchingSimulator() {
   const [speed, setSpeed] = useState<number>(1);
   const [darkCanvas, setDarkCanvas] = useState<boolean>(true);
 
-  // Support deep links from /vram/{model} and /vram/{model}/{gpu} pages
+  // Support deep links from /vram/{model} and /vram/{model}/{gpu} pages (reactive to Next.js <Link> navigation)
   useEffect(() => {
-    const m = getParam("model", "");
-    const g = getParam("gpu", "");
-    const p = getParam("prec", "");
-    const tp = getNumericParam("tp", 0);
+    const m = searchParams.get("model") ?? "";
+    const g = searchParams.get("gpu") ?? "";
+    const p = searchParams.get("prec") ?? "";
+    const tp = Number(searchParams.get("tp") ?? "0") || 0;
     if (!m && !g && !p && !tp) return;
 
     const model = (m && getModelById(m)) || getModelById(SCENARIOS[0].config.modelId)!;
@@ -158,7 +159,7 @@ export default function KvCacheBatchingSimulator() {
     for (let i = 0; i < 5; i++) fresh = stepKvSim(fresh, 0.25);
     setConfig(next);
     setSim(fresh);
-  }, []);
+  }, [searchParams]);
 
   useEffect(() => {
     if (!running) return;

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { EMBED_REGISTRY } from "@/config/embeds";
 import { siteConfig } from "@/config/site";
@@ -38,7 +39,11 @@ export async function generateMetadata({
 function renderWidget(slug: string) {
   switch (slug) {
     case "llm-kv-cache-batching":
-      return <KvCacheBatchingSimulator />;
+      return (
+        <Suspense fallback={<div className="h-[520px] rounded-2xl bg-slate-900 animate-pulse" />}>
+          <KvCacheBatchingSimulator />
+        </Suspense>
+      );
     case "aws-nat-gateway-flow":
       return <NatGatewayPacketSimulator />;
     case "k8s-autoscaling":
