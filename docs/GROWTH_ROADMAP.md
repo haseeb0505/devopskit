@@ -31,7 +31,7 @@
 |---|---|---|---|---|---|---|
 | 1 | **LLM Continuous Batching & KV Cache** | `/simulators/llm-kv-cache-batching` | **Live** (dark/light canvas + `/vram` deep links) | `$/1M output tokens` | vLLM Profiler + `/vram` | `r/LocalLLaMA`, X |
 | 2 | **AWS NAT Gateway & VPC Egress Flow** | `/simulators/aws-nat-gateway-flow` | **Live** (dark/light canvas + embeddable) | Live `$/mo` egress leak | NAT Gateway Auditor | `r/aws`, Dev.to |
-| 3 | **Kubernetes Autoscaling (Karpenter vs CA)** | `/simulators/k8s-autoscaling` | Planned | `$/hr` idle node waste | K8s Bin Packing + Karpenter | `r/kubernetes`, `r/devops` |
+| 3 | **Kubernetes Autoscaling (Karpenter vs CA)** | `/simulators/k8s-autoscaling` | **Live** (side-by-side race + dark/light canvas) | `$/mo` & idle waste | K8s Bin Packing + Karpenter | `r/kubernetes`, `r/devops` |
 | 4 | **Serverless Concurrency (Lambda vs Cloud Run)** | `/simulators/serverless-concurrency` | Planned | Live `$/mo` during spikes | Lambda + Cloud Run calc | `r/aws`, `r/googlecloud` |
 | 5 | **Prompt Caching & Prefix Invalidation** | `/simulators/prompt-caching-flow` | Planned | `$/1M input tokens` | Prompt Caching calc | `r/LocalLLaMA`, X |
 | 6 | **CDN & Cloud Egress Cache-Hit Flow** | `/simulators/cdn-egress-flow` | Planned | Live `$/mo` egress bill | Cloud Egress calc | `r/devops`, Show HN |
@@ -46,7 +46,7 @@
 - [ ] Re-submit `sitemap.xml` in Google Search Console (after Phase 0 + Phase 1 + Simulators deploy)
 - [ ] Request indexing for `/tools/aws-lambda-pricing-calculator`
 - [ ] Request indexing for `/simulators/llm-kv-cache-batching` and `/vram`
-- [ ] Request indexing for `/simulators/aws-nat-gateway-flow` (once live)
+- [ ] Request indexing for `/simulators/aws-nat-gateway-flow` and `/simulators/k8s-autoscaling`
 
 ### Weekly Launch Calendar
 - [ ] **Wave 1 (`r/LocalLLaMA` + X):** LLM Continuous Batching & KV Cache Simulator + 12×8 `/vram` Guides
@@ -86,6 +86,18 @@
 > **Full Cost Auditor + Terraform Generator:** https://devopskit.tools/tools/aws-nat-gateway-cost-auditor
 >
 > 100% client-side, no AWS credentials needed. Curious what other hidden AWS networking bills trip people up most?
+
+### Ready-to-Paste Post: `r/kubernetes` / `r/devops` (Wave 4)
+**Title:** `I built a side-by-side Kubernetes autoscaling simulator so you can watch Karpenter race Cluster Autoscaler under pod spikes & traffic drops (with live $/mo EC2 cost)`
+
+**Body:**
+> Explaining *why* Karpenter cuts EKS bills by 40–60% over Cluster Autoscaler is way easier when you can watch both clusters react to the same traffic spike side-by-side.
+>
+> **Live Simulator:** https://devopskit.tools/simulators/k8s-autoscaling
+>
+> Hit **+25 Pod Spike** to watch Karpenter clear pending pods in ~35s with right-sized Graviton/Spot nodes while CA waits on static `m6i.2xlarge` ASGs — then hit **Drop Load (-70%)** to watch Karpenter consolidate empty nodes while CA keeps burning $/hr during its 10-min cooldown.
+>
+> Also linked to our static [K8s Bin Packing Calculator](https://devopskit.tools/tools/k8s-node-bin-packing) if you need exact pods-per-node math. 100% client-side, embeddable in docs. Feedback welcome!
 
 ---
 

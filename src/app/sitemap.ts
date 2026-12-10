@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/simulators",
     "/simulators/llm-kv-cache-batching",
     "/simulators/aws-nat-gateway-flow",
+    "/simulators/k8s-autoscaling",
     "/vram",
     "/about",
     "/contact",

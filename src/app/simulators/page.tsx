@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Cpu, Activity, Network, Gauge } from "lucide-react";
+import { ArrowRight, Cpu, Activity, Network, Gauge, Box } from "lucide-react";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -84,6 +84,36 @@ export default function SimulatorsIndexPage() {
             <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
               <span className="text-indigo-600 font-medium">S3 Endpoint • fck-nat • Cross-AZ</span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold group-hover:bg-indigo-700 transition-colors">
+                Launch Simulator <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </div>
+          </Link>
+
+          {/* Live Simulator #3 */}
+          <Link
+            href="/simulators/k8s-autoscaling"
+            className="group p-6 rounded-2xl border-2 border-emerald-200 bg-white hover:border-emerald-400 hover:shadow-md transition-all flex flex-col justify-between"
+          >
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <div className="h-10 w-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+                  <Box className="h-5 w-5" />
+                </div>
+                <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  LIVE NOW
+                </span>
+              </div>
+              <h2 className="text-xl font-bold text-slate-900 group-hover:text-emerald-700 transition-colors mb-2">
+                K8s Autoscaling: Karpenter vs Cluster Autoscaler
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed mb-4">
+                Race Karpenter against Cluster Autoscaler side-by-side under pod spikes and traffic drops — comparing
+                boot times, Spot right-sizing, idle cooldown waste, and live <strong>$/month</strong> EC2 spend.
+              </p>
+            </div>
+            <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
+              <span className="text-emerald-700 font-medium">Spot • Graviton • Consolidation</span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold group-hover:bg-emerald-700 transition-colors">
                 Launch Simulator <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </div>

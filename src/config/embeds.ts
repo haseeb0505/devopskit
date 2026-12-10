@@ -23,6 +23,13 @@ export const EMBED_REGISTRY: Record<string, EmbedMeta> = {
     canonicalPath: "/simulators/aws-nat-gateway-flow",
     defaultHeight: 860,
   },
+  "k8s-autoscaling": {
+    slug: "k8s-autoscaling",
+    title: "Kubernetes Autoscaling Simulator (Karpenter vs Cluster Autoscaler)",
+    badge: "Live Simulator",
+    canonicalPath: "/simulators/k8s-autoscaling",
+    defaultHeight: 880,
+  },
   "vllm-gpu-hardware-profiler": {
     slug: "vllm-gpu-hardware-profiler",
     title: "vLLM GPU Hardware & VRAM Profiler",
