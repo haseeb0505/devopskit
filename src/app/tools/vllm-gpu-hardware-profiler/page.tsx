@@ -64,9 +64,17 @@ export default function VllmProfilerPage() {
               Jump directly to pre-computed FP16, FP8, INT4, and GGUF Q4 VRAM tables across RTX 5090, H100, H200, B200, and MI300X.
             </p>
           </div>
-          <Link href="/vram" className="text-xs font-semibold text-blue-600 hover:underline whitespace-nowrap">
-            View all models →
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/simulators/llm-kv-cache-batching"
+              className="text-xs font-semibold text-indigo-700 hover:underline whitespace-nowrap"
+            >
+              Launch Live KV Cache Simulator →
+            </Link>
+            <Link href="/vram" className="text-xs font-semibold text-blue-600 hover:underline whitespace-nowrap">
+              View all models →
+            </Link>
+          </div>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
           {POPULAR_MODELS.map((m) => (

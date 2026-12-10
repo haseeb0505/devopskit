@@ -112,6 +112,12 @@ export default function Navbar() {
           </div>
 
           <Link
+            href="/simulators"
+            className="hover:text-indigo-600 transition-colors font-semibold text-indigo-700"
+          >
+            Simulators
+          </Link>
+          <Link
             href="/vram"
             className="hover:text-blue-600 transition-colors font-semibold text-blue-700"
           >

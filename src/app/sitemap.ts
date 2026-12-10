@@ -13,6 +13,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const routes = [
     "",
+    "/simulators",
+    "/simulators/llm-kv-cache-batching",
     "/vram",
     "/about",
     "/contact",
@@ -30,7 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority:
       route === ""
         ? 1.0
-        : route.startsWith("/tools/") || route === "/vram"
+        : route.startsWith("/tools/") || route.startsWith("/simulators") || route === "/vram"
           ? 0.9
           : route.startsWith("/vram/")
             ? 0.8
