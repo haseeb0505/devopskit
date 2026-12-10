@@ -128,6 +128,17 @@ export default function Navbar() {
           </Link>
 
           <Link
+            href="/blog"
+            className={`px-3 py-1.5 rounded-lg transition-colors ${
+              isActive("/blog")
+                ? "bg-slate-100 text-slate-900 font-semibold"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+            }`}
+          >
+            Blog
+          </Link>
+
+          <Link
             href="/about"
             className={`px-3 py-1.5 rounded-lg transition-colors ${
               isActive("/about")
@@ -165,6 +176,7 @@ export default function Navbar() {
             { label: "Simulators", href: "/simulators" },
             { label: "All Calculators", href: "/#catalog" },
             { label: "VRAM Guides (12×8)", href: "/vram" },
+            { label: "Engineering Blog", href: "/blog" },
             { label: "About", href: "/about" },
           ].map((item) => (
             <Link

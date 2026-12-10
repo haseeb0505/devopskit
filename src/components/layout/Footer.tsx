@@ -72,6 +72,22 @@ export default function Footer() {
             <ul className="space-y-2 text-xs">
               <li>
                 <Link
+                  href="/blog"
+                  className="hover:text-blue-600 transition-colors"
+                >
+                  Engineering Blog
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/simulators"
+                  className="hover:text-blue-600 transition-colors"
+                >
+                  Interactive Simulators
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/about"
                   className="hover:text-blue-600 transition-colors"
                 >

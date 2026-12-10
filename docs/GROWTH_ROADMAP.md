@@ -46,7 +46,7 @@
 ## 3. Launch Tracker & Ready-to-Post Copy
 
 ### Current Snapshot (2026-12-10)
-- **161 static pages live** (18 calculators, 106 `/vram` model×GPU guides, **8 live 3D/2D simulators**, 17 ad-free `/embed/*` widgets).
+- **165 static pages live** (18 calculators, 106 `/vram` model×GPU guides, **8 live 3D/2D simulators**, 17 ad-free `/embed/*` widgets, **`/blog` + 3 FinOps deep-dive articles with embedded live simulators**).
 - **36/36 unit tests passing**, clean editorial light UI + dark/light 3D/2D isometric flagship cockpit across all 8 simulators.
 
 ### Master 6-Week Execution Plan

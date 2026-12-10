@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 import { toolHref, tools } from "@/config/tools";
 import { SIMULATORS, simulatorHref } from "@/config/simulators";
+import { BLOG_POSTS, blogHref } from "@/config/blog";
 import { POPULAR_MODELS, getFeasibleModelGpuPairs } from "@/lib/calculators/vllmHardware";
 
 export const dynamic = "force-static";
@@ -16,6 +17,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/simulators",
     ...SIMULATORS.map((s) => simulatorHref(s.slug)),
+    "/blog",
+    ...BLOG_POSTS.map((p) => blogHref(p.slug)),
     "/vram",
     "/about",
     "/contact",
@@ -33,7 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority:
       route === ""
         ? 1.0
-        : route.startsWith("/tools/") || route.startsWith("/simulators") || route === "/vram"
+        : route.startsWith("/tools/") || route.startsWith("/simulators") || route.startsWith("/blog") || route === "/vram"
           ? 0.9
           : route.startsWith("/vram/")
             ? 0.8
