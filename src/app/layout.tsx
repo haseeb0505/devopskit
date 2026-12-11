@@ -74,6 +74,7 @@ export default function RootLayout({
       <head>
         <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt — AI-readable site index" />
         <link rel="alternate" type="text/plain" href="/llms-full.txt" title="LLMs-full.txt — Full AI tool specifications" />
+        <link rel="ard" href="/.well-known/ard.json" />
       </head>
       <body
         suppressHydrationWarning
