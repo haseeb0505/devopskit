@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Multi-Cloud Egress Cost Comparison AWS GCP Azure vs Cloudflare R2">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <text x="80" y="92" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700" letter-spacing="2">DEVOPSKIT · CLOUD FINOPS</text>
+  <text x="80" y="142" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="40" font-weight="800">Multi-Cloud Egress Tax: 50 TB/mo Outbound</text>
+
+  <!-- Chart Container -->
+  <rect x="80" y="190" width="1040" height="405" rx="18" fill="#0b1220" stroke="#334155" stroke-width="2"/>
+  <text x="120" y="236" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700">MONTHLY INTERNET EGRESS BILL AT 50 TB / MONTH (US / EU TIERS)</text>
+
+  <!-- GCP -->
+  <text x="120" y="302" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700">GCP Premium</text>
+  <rect x="310" y="274" width="660" height="40" rx="8" fill="#ef4444"/>
+  <text x="988" y="301" fill="#fca5a5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700">$5,500/mo</text>
+
+  <!-- AWS -->
+  <text x="120" y="374" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700">AWS S3 / EC2</text>
+  <rect x="310" y="346" width="530" height="40" rx="8" fill="#f59e0b"/>
+  <text x="858" y="373" fill="#fcd34d" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700">$4,400/mo</text>
+
+  <!-- Azure -->
+  <text x="120" y="446" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700">Azure Bandwidth</text>
+  <rect x="310" y="418" width="505" height="40" rx="8" fill="#3b82f6"/>
+  <text x="833" y="445" fill="#93c5fd" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700">$4,200/mo</text>
+
+  <!-- Cloudflare R2 -->
+  <text x="120" y="518" fill="#34d399" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700">Cloudflare R2</text>
+  <rect x="310" y="490" width="18" height="40" rx="6" fill="#10b981"/>
+  <text x="344" y="517" fill="#34d399" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" font-weight="800">$0 / mo Egress (Save $52,800/yr vs AWS)</text>
+
+  <text x="120" y="568" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14">95% CDN Cache Hit Ratio cuts origin egress by 20× · Zero-egress object storage eliminates origin bills entirely</text>
+</svg>

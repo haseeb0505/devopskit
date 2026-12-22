@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Cloud SQL and AWS RDS Storage Multiplier Breakdown">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0c2032"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <text x="80" y="92" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700" letter-spacing="2">DEVOPSKIT · DATABASE FINOPS</text>
+  <text x="80" y="142" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="40" font-weight="800">Why 500 GB of Postgres Data Bills for 2.3 TB</text>
+
+  <rect x="80" y="190" width="1040" height="405" rx="18" fill="#0b1220" stroke="#334155" stroke-width="2"/>
+  <text x="120" y="236" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700">RDS / CLOUD SQL STORAGE MULTIPLIER STACK (MULTI-AZ HA)</text>
+
+  <!-- Stacked Horizontal Bar -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700">
+    <rect x="120" y="276" width="220" height="68" rx="8" fill="#3b82f6"/>
+    <text x="148" y="315" fill="#ffffff">Raw Tables: 500 GB</text>
+
+    <rect x="348" y="276" width="160" height="68" rx="8" fill="#8b5cf6"/>
+    <text x="366" y="315" fill="#ffffff">Indexes: +250 GB</text>
+
+    <rect x="516" y="276" width="140" height="68" rx="8" fill="#f59e0b"/>
+    <text x="530" y="315" fill="#0f172a">WAL/Bloat: +200</text>
+
+    <rect x="664" y="276" width="416" height="68" rx="8" fill="#ef4444"/>
+    <text x="720" y="315" fill="#ffffff">Multi-AZ Standby + Snapshots: +1,350 GB</text>
+  </g>
+
+  <!-- 3 Cards -->
+  <rect x="120" y="384" width="305" height="168" rx="12" fill="#1e293b" stroke="#475569"/>
+  <text x="144" y="422" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700">1. MULTI-AZ = 2× DISK</text>
+  <text x="144" y="454" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="15">Synchronous standby doubles</text>
+  <text x="144" y="478" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="15">provisioned SSD ($0.23/GB</text>
+  <text x="144" y="502" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="15">on RDS gp3 Multi-AZ).</text>
+
+  <rect x="448" y="384" width="305" height="168" rx="12" fill="#1e293b" stroke="#475569"/>
+  <text x="472" y="422" fill="#a78bfa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700">2. STUCK WAL SLOTS</text>
+  <text x="472" y="454" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="15">One inactive CDC / logical</text>
+  <text x="472" y="478" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="15">replication slot silently fills</text>
+  <text x="472" y="502" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="15">hundreds of GB of WAL logs.</text>
+
+  <rect x="776" y="384" width="304" height="168" rx="12" fill="#1e293b" stroke="#10b981"/>
+  <text x="800" y="422" fill="#34d399" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="700">3. GP3 OVER IO2</text>
+  <text x="800" y="454" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="15">RDS gp3 includes 3,000–12,000</text>
+  <text x="800" y="478" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="15">baseline IOPS free — saving</text>
+  <text x="800" y="502" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="15">60–80% vs provisioned io2.</text>
+</svg>

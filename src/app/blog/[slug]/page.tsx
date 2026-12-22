@@ -15,6 +15,8 @@ import ServerlessConcurrencySimulator from "@/components/simulators/ServerlessCo
 import PromptCachingSimulator from "@/components/simulators/PromptCachingSimulator";
 import K8sAutoscalingSimulator from "@/components/simulators/K8sAutoscalingSimulator";
 import MultiAzLoadBalancerSimulator from "@/components/simulators/MultiAzLoadBalancerSimulator";
+import CdnEgressFlowSimulator from "@/components/simulators/CdnEgressFlowSimulator";
+import RateLimiterRetryStormSimulator from "@/components/simulators/RateLimiterRetryStormSimulator";
 
 export function generateStaticParams() {
   return BLOG_POSTS.map((post) => ({ slug: post.slug }));
@@ -72,6 +74,10 @@ function renderInlineSimulator(slug: string) {
       return <K8sAutoscalingSimulator />;
     case "multi-az-load-balancing":
       return <MultiAzLoadBalancerSimulator />;
+    case "cdn-cloud-egress-flow":
+      return <CdnEgressFlowSimulator />;
+    case "rate-limiter-retry-storm":
+      return <RateLimiterRetryStormSimulator />;
     default:
       return null;
   }

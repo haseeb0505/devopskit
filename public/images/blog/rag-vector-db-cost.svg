@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="RAG Embedding and Vector DB Memory Cost Breakdown">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <text x="80" y="92" fill="#a78bfa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700" letter-spacing="2">DEVOPSKIT · AI INFRASTRUCTURE</text>
+  <text x="80" y="142" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="40" font-weight="800">RAG Cost Anatomy: 10M Vector Chunks (1536-dim)</text>
+
+  <!-- Left: Float32 Unoptimized -->
+  <rect x="80" y="190" width="490" height="405" rx="18" fill="#0b1220" stroke="#f59e0b" stroke-opacity="0.6" stroke-width="2"/>
+  <text x="112" y="234" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700">DEFAULT FLOAT32 + HNSW</text>
+  <text x="112" y="262" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14">10M vectors × 1536 dims × 4 bytes</text>
+
+  <rect x="112" y="294" width="426" height="58" rx="10" fill="#1e293b" stroke="#475569"/>
+  <text x="132" y="329" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15">Raw Vectors: 61.4 GB RAM</text>
+
+  <rect x="112" y="368" width="426" height="58" rx="10" fill="#1e293b" stroke="#f59e0b"/>
+  <text x="132" y="403" fill="#fcd34d" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15">HNSW Graph + Metadata (1.8×): ~110 GB</text>
+
+  <rect x="112" y="442" width="426" height="58" rx="10" fill="#1e293b" stroke="#ef4444"/>
+  <text x="132" y="477" fill="#fca5a5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15">Embedding API (one-time): ~$100</text>
+
+  <text x="112" y="556" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="800">Vector RAM Bill: ~$950–$1,400 / mo</text>
+
+  <!-- Right: Quantized / Matryoshka -->
+  <rect x="610" y="190" width="510" height="405" rx="18" fill="#0b1220" stroke="#10b981" stroke-opacity="0.7" stroke-width="2"/>
+  <text x="642" y="234" fill="#34d399" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700">MATRYOSHKA 512d + INT8 / HALFVEC</text>
+  <text x="642" y="262" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14">10M vectors × 512 dims × 1 byte (SQ8)</text>
+
+  <rect x="642" y="294" width="446" height="58" rx="10" fill="#064e3b" stroke="#10b981"/>
+  <text x="662" y="329" fill="#d1fae5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15">Quantized Vectors: 5.1 GB RAM (12× smaller)</text>
+
+  <rect x="642" y="368" width="446" height="58" rx="10" fill="#064e3b" stroke="#10b981"/>
+  <text x="662" y="403" fill="#d1fae5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15">HNSW Index + Metadata: ~11 GB Total</text>
+
+  <rect x="642" y="442" width="446" height="58" rx="10" fill="#1e293b" stroke="#34d399"/>
+  <text x="662" y="477" fill="#a7f3d0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15">Recall@10 Retained: 97–99% w/ Rescoring</text>
+
+  <text x="642" y="556" fill="#34d399" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="800">Vector RAM Bill: ~$110–$180 / mo (85% off)</text>
+</svg>

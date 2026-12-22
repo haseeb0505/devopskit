@@ -38,7 +38,9 @@ export interface BlogPost {
     | "serverless-concurrency"
     | "prompt-caching-prefix"
     | "k8s-autoscaling"
-    | "multi-az-load-balancing";
+    | "multi-az-load-balancing"
+    | "cdn-cloud-egress-flow"
+    | "rate-limiter-retry-storm";
   simulatorTitle: string;
   simulatorCaption: string;
   pairedToolSlug: string;
@@ -618,6 +620,404 @@ topologySpreadConstraints:
         question: "Should I disable cross-zone load balancing on an AWS NLB?",
         answer:
           "Only if your backend targets are evenly distributed across all enabled AZs and have headroom to handle zonal traffic spikes. If one AZ has significantly fewer targets, disabling cross-zone load balancing can create uneven CPU hot spots.",
+      },
+    ],
+  },
+  {
+    slug: "multi-cloud-egress-cost-aws-gcp-azure-r2",
+    title: "Multi-Cloud Egress Cost in 2026: AWS vs. GCP vs. Azure vs. Cloudflare R2",
+    shortTitle: "Multi-Cloud Egress Cost: AWS vs GCP vs Azure vs R2",
+    description:
+      "Compare real internet egress tiers across AWS ($0.09/GB), GCP ($0.12/GB), Azure ($0.087/GB), and Cloudflare R2 ($0/GB) — plus CDN cache-hit math to cut bills by 90%.",
+    category: "AWS FinOps",
+    publishedAt: "2026-12-22",
+    updatedAt: "2026-12-22",
+    readTimeMin: 5,
+    heroImage: "/images/blog/multi-cloud-egress-r2.svg",
+    heroAlt: "Bar chart comparing 50 TB/month cloud internet egress bills across GCP, AWS, Azure, and zero-egress Cloudflare R2",
+    tags: ["Cloud Egress", "AWS FinOps", "Cloudflare R2", "GCP Networking", "CDN Cache Hit Ratio"],
+    simulatorSlug: "cdn-cloud-egress-flow",
+    simulatorTitle: "Live Simulator: CDN Cache Hit Ratio & Origin Egress Flow",
+    simulatorCaption:
+      "Adjust CDN cache hit rate and object size to watch origin-fetch traffic and monthly AWS/GCP egress bills drop in real time.",
+    pairedToolSlug: "cloud-egress-cost-calculator",
+    pairedToolTitle: "Multi-Cloud Egress Cost Calculator",
+    pairedToolSubtitle:
+      "Compare AWS, GCP, Azure, and Cloudflare R2 / Backblaze B2 monthly data transfer bills with tiered breakpoints and CSV export.",
+    secondaryLink: {
+      href: "/tools/aws-nat-gateway-cost-auditor",
+      label: "Audit AWS NAT Gateway & S3 Egress Traps →",
+    },
+    takeaways: [
+      "Standard internet egress from AWS ($0.09/GB first 10 TB), GCP Premium Tier ($0.12/GB), and Azure ($0.087/GB) can exceed compute and storage combined for media, SaaS exports, AI weights, and dataset downloads.",
+      "At 50 TB/month of outbound transfer, direct AWS S3 egress costs ~$4,400/month ($52,800/year), whereas Cloudflare R2 charges $0.00/GB for egress—leaving only ~$75/month in storage for 5 TB of objects.",
+      "Placing a CDN in front of S3 or GCS only eliminates origin egress on cache hits: moving from a 70% cache hit ratio to 95% cuts origin egress bills by 6×.",
+      "Watch out for hidden regional multipliers: egress to Asia-Pacific, South America, or Australia can run $0.11–$0.23/GB on hyperscalers.",
+    ],
+    sections: [
+      {
+        id: "egress-pricing-tiers-2026",
+        heading: "1. 2026 Internet Egress Pricing: AWS vs. GCP vs. Azure vs. R2",
+        paragraphs: [
+          "Hyperscaler object storage looks deceptively cheap at **$0.020–$0.023/GB-month** for storage at rest, but reading that same data out to the public internet triggers a **4× to 5× bandwidth markup**. Every 10 TB served directly from an S3 bucket in `us-east-1` costs roughly **$900** in data transfer alone—more than 40× the monthly cost of storing that 10 TB.",
+          "The table below compares standard North America / Europe internet egress bills across the three hyperscalers against zero-egress object storage (Cloudflare R2) at 10 TB, 50 TB, and 250 TB per month:",
+        ],
+        table: {
+          headers: ["Monthly Outbound Egress", "AWS S3 / EC2", "GCP Premium Tier", "Azure Bandwidth", "Cloudflare R2"],
+          rows: [
+            ["10 TB / mo", "~$900 / mo", "~$1,180 / mo", "~$860 / mo", "$0 / mo"],
+            ["50 TB / mo", "~$4,400 / mo", "~$5,500 / mo", "~$4,200 / mo", "$0 / mo"],
+            ["250 TB / mo", "~$18,500 / mo", "~$22,500 / mo", "~$17,800 / mo", "$0 / mo"],
+          ],
+        },
+      },
+      {
+        id: "cdn-cache-hit-ratio-math",
+        heading: "2. Why CDN Cache Hit Ratio (CHR) Controls Your Origin Bill",
+        paragraphs: [
+          "Putting Amazon CloudFront in front of S3 waives the **S3-to-CloudFront origin fetch fee**, so you only pay CloudFront's edge egress rate (~$0.085/GB for the first 10 TB, scaling down at volume). However, if you front S3 or GCS with a third-party CDN like Cloudflare or Fastly, every **cache miss** still triggers the full hyperscaler origin egress charge.",
+          "With a third-party CDN, improving Cache Hit Ratio from **80% to 98%** slashes origin egress by **10×** (from 20% origin fetches down to 2%). For uncacheable dynamic assets, presigned user downloads, or large ML model weights (>512 MB), moving the origin itself to Cloudflare R2 or Backblaze B2 (paired with Bandwidth Alliance partners) removes the origin egress bill entirely.",
+        ],
+        callout: {
+          title: "CloudFront Origin Fetch Rule",
+          body: "Never serve public assets directly from an S3 bucket URL (`*.s3.amazonaws.com`). Even without migrating away from AWS, fronting S3 with CloudFront removes the S3 egress fee, unlocks 1 TB/month of free CloudFront egress, and adds edge caching.",
+        },
+      },
+      {
+        id: "zero-egress-cache-headers",
+        heading: "3. Production Cache-Control & S3-to-R2 Sync Pattern",
+        paragraphs: [
+          "For immutable assets (versioned JS bundles, container layers, model checkpoints, media exports), combine long-lived immutable `Cache-Control` headers with zero-egress R2 storage using the S3-compatible CLI:",
+        ],
+        code: {
+          label: "Sync S3 public assets to Cloudflare R2 with immutable edge caching",
+          language: "bash",
+          snippet: `# Sync versioned artifacts from AWS S3 to Cloudflare R2 (S3-compatible API)
+rclone sync s3:prod-public-assets r2:prod-public-assets \\
+  --transfers 16 \\
+  --header-upload "Cache-Control: public, max-age=31536000, immutable"
+
+# Verify edge cache hit status & headers
+curl -sI https://assets.yourdomain.com/releases/v2.4.0/bundle.tar.gz \\
+  | grep -iE "cache-control|cf-cache-status|content-length"`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "Does Cloudflare R2 charge anything when serving public files?",
+        answer:
+          "Cloudflare R2 charges $0.00/GB for egress bandwidth. You only pay for storage (~$0.015/GB-month) and Class A/B API operations ($4.50 per million writes, $0.36 per million reads, with a generous free tier).",
+      },
+      {
+        question: "When does AWS CloudFront beat migrating to R2?",
+        answer:
+          "If your traffic is under 1 TB/month (covered by CloudFront's free tier) or tightly coupled to AWS IAM/Lambda@Edge inside a single AWS account with low transfer volume, staying on S3 + CloudFront is simpler and nearly free. Above 10–20 TB/month, zero-egress origins typically save tens of thousands of dollars per year.",
+      },
+    ],
+  },
+  {
+    slug: "rag-embedding-vector-db-storage-cost-guide",
+    title: "RAG Embedding & Vector DB Storage Cost Guide (2026): Why RAM Beats API Fees",
+    shortTitle: "RAG Embedding & Vector DB Cost Guide (2026)",
+    description:
+      "Why embedding API calls are under 5% of your RAG bill while float32 HNSW vector RAM dominates — and how Matryoshka 512-dim + int8 quantization cuts costs by 85%.",
+    category: "AI Infrastructure",
+    publishedAt: "2026-12-22",
+    updatedAt: "2026-12-22",
+    readTimeMin: 5,
+    heroImage: "/images/blog/rag-vector-db-cost.svg",
+    heroAlt: "Side-by-side comparison of 10M 1536-dim float32 HNSW vector RAM cost versus 512-dim int8 quantized vector storage",
+    tags: ["RAG", "Vector Databases", "Embeddings", "pgvector", "AI FinOps"],
+    simulatorSlug: "prompt-caching-prefix",
+    simulatorTitle: "Live Simulator: Prompt Caching on Retrieved RAG Context",
+    simulatorCaption:
+      "Watch how structuring static system instructions + stable document prefixes preserves cache hits while dynamic RAG chunks vary per user query.",
+    pairedToolSlug: "rag-embedding-cost-calculator",
+    pairedToolTitle: "RAG Embedding & Vector DB Cost Calculator",
+    pairedToolSubtitle:
+      "Model chunking overhead, embedding API cost, vector RAM/HNSW index footprint, and monthly Vector DB spend.",
+    secondaryLink: {
+      href: "/tools/prompt-caching-calculator",
+      label: "Calculate Prompt Caching Savings for RAG Prompts →",
+    },
+    takeaways: [
+      "Embedding 10 million 500-token chunks with `text-embedding-3-small` ($0.02/1M tokens) costs only ~$100 one-time — less than 5% of your first-year RAG infrastructure spend.",
+      "The real recurring cost is Vector DB RAM: 10M vectors at 1,536 dimensions in float32 require 61.4 GB raw, which expands to ~110 GB in memory once HNSW graph links and metadata are added (~$950–$1,400/month).",
+      "Combining Matryoshka dimension truncation (1,536 → 512 dims) with scalar quantization (`int8` / `halfvec`) shrinks vector RAM by 6×–12× while retaining 97–99% Recall@10 with oversampling + rescoring.",
+      "For corpora under 5–10 million chunks, Postgres `pgvector` with `halfvec` HNSW indexes eliminates an entire standalone vector database bill.",
+    ],
+    sections: [
+      {
+        id: "embedding-api-vs-vector-ram",
+        heading: "1. The RAG Cost Illusion: One-Time Embeddings vs. Recurring HNSW RAM",
+        paragraphs: [
+          "Engineering teams scoping a Retrieval-Augmented Generation (RAG) pipeline usually price the embedding API first and assume the system will be dirt cheap. At **$0.02 per 1M tokens** (`text-embedding-3-small`), embedding 5 billion tokens (10 million 500-token chunks) costs just **$100**.",
+          "The surprise arrives when you load those 10 million vectors into a managed Vector DB or an HNSW index in memory. Every `float32` dimension consumes **4 bytes**. A 1,536-dimensional vector takes `1,536 × 4 = 6,144 bytes` (6 KB). Multiply by 10 million chunks and add ~1.6×–1.8× for HNSW graph edges (`m=16`) and JSON metadata, and you suddenly need **~110 GB of hot RAM**—every single month.",
+        ],
+        table: {
+          headers: ["Corpus Size (500-tok chunks)", "1536d Float32 HNSW RAM", "512d Float16 (`halfvec`)", "512d Int8 / SQ8 RAM", "Est. Monthly Savings"],
+          rows: [
+            ["1M chunks", "~11.0 GB", "~1.9 GB", "~1.1 GB", "~80–88%"],
+            ["10M chunks", "~110 GB", "~19 GB", "~11 GB", "~$800–$1,100 / mo"],
+            ["100M chunks", "~1.1 TB", "~190 GB", "~110 GB", "~$8,500+ / mo"],
+          ],
+        },
+      },
+      {
+        id: "chunking-overlap-multiplier",
+        heading: "2. How Aggressive Chunk Overlap Silently Inflates Your Index by 25–40%",
+        paragraphs: [
+          "Default LangChain and LlamaIndex tutorials often suggest `chunk_size=512` with `chunk_overlap=128` (25% overlap). That 25% overlap doesn't just add 25% more embedding tokens—it creates **33% more vector rows** in your database, increasing HNSW RAM, disk IOPS, and retrieval latency proportionally.",
+          "In production, **semantic or heading-aware chunking** with 5–10% overlap (50 tokens) routinely outperforms fixed 25% sliding windows on retrieval accuracy while immediately cutting vector storage and memory costs by ~20%.",
+        ],
+        callout: {
+          title: "Two-Stage Retrieval Rule",
+          body: "Store quantized vectors (`int8` or `binary`) in hot RAM for fast top-50 candidate search, then rescore those 50 candidates using full-precision vectors from NVMe disk or a lightweight cross-encoder reranker. You get 98%+ recall at 1/8th the memory bill.",
+        },
+      },
+      {
+        id: "pgvector-halfvec-sql",
+        heading: "3. Cutting pgvector HNSW Memory in Half with halfvec",
+        paragraphs: [
+          "If you run Postgres (`pgvector` 0.7+), switching from `vector(1536)` to Matryoshka `halfvec(512)` cuts index size by **6×** with a single schema change:",
+        ],
+        code: {
+          label: "PostgreSQL pgvector 512-dim halfvec HNSW index",
+          language: "sql",
+          snippet: `CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE document_chunks (
+  id BIGSERIAL PRIMARY KEY,
+  doc_id TEXT NOT NULL,
+  content TEXT NOT NULL,
+  -- 512 dims × 2 bytes = 1 KB/vector (vs 6 KB for 1536d float32)
+  embedding halfvec(512) NOT NULL
+);
+
+CREATE INDEX idx_chunks_hnsw_halfvec
+  ON document_chunks
+  USING hnsw (embedding halfvec_cosine_ops)
+  WITH (m = 16, ef_construction = 128);`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "How much accuracy do I lose truncating OpenAI embeddings from 1,536 to 512 dimensions?",
+        answer:
+          "Because OpenAI's `text-embedding-3` models are trained with Matryoshka Representation Learning, truncating from 1,536 to 512 dimensions retains ~97–98.5% of MTEB retrieval quality while cutting vector storage and RAM by 3× immediately.",
+      },
+      {
+        question: "Should I use a dedicated Vector DB or pgvector?",
+        answer:
+          "Under 5–10 million vectors, `pgvector` (especially with `halfvec` and existing Postgres RDS/Cloud SQL) avoids data sync pipelines and saves $300–$1,500/month. Dedicated engines like Qdrant, Milvus, or Pinecone pay off above 20M+ vectors or when you need sub-20ms filtered ANN search at high QPS.",
+      },
+    ],
+  },
+  {
+    slug: "cloud-sql-rds-storage-wal-ha-growth-guide",
+    title: "Cloud SQL & AWS RDS Storage Growth Guide: Why 500 GB of Data Bills for 2.3 TB",
+    shortTitle: "Cloud SQL & RDS Storage, WAL & HA Cost Guide",
+    description:
+      "Why 500 GB of Postgres tables turns into 2+ TB on AWS RDS and GCP Cloud SQL — Multi-AZ 2× disk, index bloat, stuck WAL replication slots, and gp3 vs io2 savings.",
+    category: "Serverless & Cloud",
+    publishedAt: "2026-12-22",
+    updatedAt: "2026-12-22",
+    readTimeMin: 5,
+    heroImage: "/images/blog/cloud-sql-rds-growth.svg",
+    heroAlt: "Stacked storage breakdown showing how 500 GB of raw Postgres tables expands to 2.3 TB across indexes, WAL logs, Multi-AZ standby, and snapshots",
+    tags: ["AWS RDS", "GCP Cloud SQL", "PostgreSQL", "Database FinOps", "Multi-AZ"],
+    simulatorSlug: "multi-az-load-balancing",
+    simulatorTitle: "Live Simulator: Multi-AZ Replication & Regional Traffic",
+    simulatorCaption:
+      "Visualize how Multi-AZ high availability spreads nodes across zones—and why keeping application reads local to the same AZ avoids extra regional transfer tax.",
+    pairedToolSlug: "cloud-sql-storage-calculator",
+    pairedToolTitle: "Cloud SQL / RDS Storage Growth Planner",
+    pairedToolSubtitle:
+      "Project 12-month compounding database disk growth, WAL overhead, HA replication multipliers, and backup snapshot costs.",
+    secondaryLink: {
+      href: "/tools/cloud-egress-cost-calculator",
+      label: "Model Cross-AZ & Multi-Cloud Transfer Costs →",
+    },
+    takeaways: [
+      "A 500 GB raw PostgreSQL dataset routinely requires 1.8–2.5 TB of billed cloud storage once you include B-tree indexes (+30–50%), MVCC dead-tuple bloat (+15–30%), WAL retention, Multi-AZ 2× mirroring, and automated snapshots.",
+      "AWS RDS Multi-AZ doubles provisioned SSD storage from $0.115/GB-mo (`gp3` Single-AZ) to **$0.230/GB-mo**; GCP Cloud SQL HA doubles SSD storage from $0.17/GB-mo to **$0.34/GB-mo**.",
+      "RDS and Cloud SQL storage auto-scaling is **one-way**: once an unexpected WAL spike or bulk migration expands your disk to 2 TB, you cannot shrink the allocated volume without a logical dump/restore or blue-green cutover.",
+      "Switching AWS RDS from provisioned `io1`/`io2` to `gp3` (which includes 3,000–12,000 baseline IOPS free) cuts database storage bills by 60–80% with zero downtime.",
+    ],
+    sections: [
+      {
+        id: "the-4x-storage-multiplier",
+        heading: "1. The 4× Storage Multiplier on Managed PostgreSQL",
+        paragraphs: [
+          "Teams planning a 12-month database budget often estimate row size × row count (e.g., `500 GB` of raw JSON/relational rows) and multiply by `$0.115/GB`. Six months later, the RDS or Cloud SQL storage line item is **3× to 4× higher than forecasted**.",
+          "Four compounding layers drive the gap: secondary B-tree/GIN indexes typically add **40–60%** of raw table size; PostgreSQL MVCC updates leave **15–30% dead-tuple bloat** between autovacuums; WAL logs + temp sort files require **15–25% headroom**; and **Multi-AZ High Availability** bills 2× the entire allocated volume.",
+        ],
+        table: {
+          headers: ["Storage Layer", "Allocated Size", "AWS RDS gp3 (Multi-AZ)", "GCP Cloud SQL SSD (HA)"],
+          rows: [
+            ["Raw Tables + Indexes + WAL Headroom", "1,000 GB primary", "$230 / mo (2× mirrored)", "$340 / mo (2× HA)"],
+            ["Automated Snapshots (30-day retention)", "~1,300 GB delta", "~$124 / mo ($0.095/GB)", "~$104 / mo ($0.08/GB)"],
+            ["Total Monthly Storage Bill", "2.3 TB effective", "~$354 / mo", "~$444 / mo"],
+          ],
+        },
+      },
+      {
+        id: "one-way-autoscaling-and-wal-traps",
+        heading: "2. The One-Way Auto-Scaling & Stuck WAL Slot Trap",
+        paragraphs: [
+          "Both AWS RDS and GCP Cloud SQL offer automatic storage scaling so your database never crashes when disk hits 90%. The catch: **managed block volumes never shrink back down**. If an abandoned Debezium/CDC logical replication slot pins 600 GB of WAL files over a weekend, auto-scaling permanently inflates your allocated disk—and your monthly bill—forever.",
+          "Always configure `max_slot_wal_keep_size` in PostgreSQL (e.g., `20GB`) so a disconnected downstream consumer cannot fill your primary SSD and trigger irreversible storage expansion.",
+        ],
+        callout: {
+          title: "Immediate AWS RDS Quick Win: gp3 vs. io2",
+          body: "AWS RDS `gp3` volumes ≥ 400 GB automatically include **12,000 baseline IOPS and 500 MB/s throughput at $0 extra IOPS cost**. Audit every RDS instance running `io1` or `io2` below 12,000 IOPS—modifying the storage type to `gp3` happens online and cuts storage spend by 60–80%.",
+        },
+      },
+      {
+        id: "postgres-bloat-wal-audit-sql",
+        heading: "3. 10-Second SQL Audit for Inactive WAL Slots & Index Bloat",
+        paragraphs: [
+          "Run these two read-only queries against your RDS or Cloud SQL instance to immediately spot stuck replication slots and oversized indexes before they trigger storage auto-scaling:",
+        ],
+        code: {
+          label: "Audit inactive WAL replication slots & top bloated tables in PostgreSQL",
+          language: "sql",
+          snippet: `-- 1. Find inactive replication slots pinning WAL disk space
+SELECT slot_name, active,
+       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)) AS retained_wal
+FROM pg_replication_slots
+ORDER BY pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn) DESC;
+
+-- 2. Find top 10 tables by total size vs. dead tuple ratio
+SELECT relname AS table_name,
+       pg_size_pretty(pg_total_relation_size(relid)) AS total_size,
+       n_live_tup, n_dead_tup,
+       ROUND(100.0 * n_dead_tup / NULLIF(n_live_tup + n_dead_tup, 0), 1) AS dead_pct
+FROM pg_stat_user_tables
+ORDER BY pg_total_relation_size(relid) DESC
+LIMIT 10;`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "Can I shrink an AWS RDS or GCP Cloud SQL disk after deleting old data?",
+        answer:
+          "No. Neither AWS RDS nor GCP Cloud SQL supports shrinking an allocated storage volume in-place. To reclaim billed disk space, you must migrate into a smaller instance via AWS DMS, RDS Blue/Green Deployment (with storage shrink support on supported engines), or `pg_dump` / logical replication.",
+      },
+      {
+        question: "How much free storage headroom should I plan for 12-month growth?",
+        answer:
+          "Plan for your compounded 12-month data growth plus 30–40% operational headroom for `VACUUM FULL`, index rebuilds (`CREATE INDEX CONCURRENTLY`), temporary hash joins, and WAL spikes.",
+      },
+    ],
+  },
+  {
+    slug: "ai-agent-multi-turn-token-retry-cost-guide",
+    title: "AI Agent Multi-Turn & Retry Loop Cost Guide: Stopping Quadratic Token Burn",
+    shortTitle: "AI Agent Multi-Turn & Retry Loop Cost Guide",
+    description:
+      "Why an 8-step tool-calling AI agent bills 137K+ input tokens per run (O(N²)), why cheaper models that retry cost more, and how prompt caching + guardrails cut spend 75%.",
+    category: "AI Infrastructure",
+    publishedAt: "2026-12-22",
+    updatedAt: "2026-12-22",
+    readTimeMin: 5,
+    heroImage: "/images/blog/ai-agent-loop-cost.svg",
+    heroAlt: "Bar chart illustrating quadratic O(N^2) cumulative input token growth across an 8-turn AI agent tool-calling loop",
+    tags: ["AI Agents", "LLM FinOps", "Token Economics", "Prompt Caching", "Tool Calling"],
+    simulatorSlug: "rate-limiter-retry-storm",
+    simulatorTitle: "Live Simulator: Retry Storms & Token Bucket Guardrails",
+    simulatorCaption:
+      "Simulate runaway retry storms and see how strict budget/rate guardrails prevent an agent failure loop from multiplying your API bill by 5×.",
+    pairedToolSlug: "ai-agent-cost-estimator",
+    pairedToolTitle: "AI Agent Multi-Turn Cost Estimator",
+    pairedToolSubtitle:
+      "Model multi-turn tool loops, growing context history, retry multipliers, and runaway cost ceilings across 2026 frontier models.",
+    secondaryLink: {
+      href: "/tools/prompt-caching-calculator",
+      label: "Calculate Prompt Caching Savings on Agent History →",
+    },
+    takeaways: [
+      "LLM APIs are stateless: every turn of a multi-step agent re-sends the entire system prompt, all tool JSON schemas, and every prior tool output—turning linear step counts into **quadratic `O(N²)` input token billing**.",
+      "An 8-turn agent starting with 4K base tokens and adding 3.5K tokens per tool call bills **137,000 input tokens** for a single user task—even though the final context window is only 31K tokens.",
+      "A cheaper model that hallucinates a tool schema and retries 3× frequently costs **more per completed task** than a frontier model that succeeds on step 1.",
+      "Combining **Prompt Caching** (75–90% off cached prefix reads), **tool-output truncation** (capping raw JSON/HTML dumps to 1,500 tokens), and a hard `maxSteps` + dollar circuit breaker cuts production agent bills by 65–82%.",
+    ],
+    sections: [
+      {
+        id: "quadratic-token-growth",
+        heading: "1. The Quadratic O(N²) Math of Multi-Turn AI Agents",
+        paragraphs: [
+          "Single-turn chat completion pricing is easy to estimate. Multi-turn autonomous agents (coding assistants, research agents, support triage bots) break linear spreadsheets because **every tool call requires a brand-new LLM round-trip carrying the full conversation history**.",
+          "If your agent starts with a 4,000-token system prompt + MCP/tool schemas and appends ~3,500 tokens per tool result (web scrape, SQL query, file read), here is how fast a single run scales:",
+        ],
+        table: {
+          headers: ["Agent Turns (Steps)", "Final Context Size", "Total Input Tokens Billed", "Uncached Cost (Claude 3.7 Sonnet)", "With Prompt Caching (85% Hit)"],
+          rows: [
+            ["2 turns", "7,500 tok", "11,500 tok", "$0.035 / run", "$0.014 / run"],
+            ["5 turns", "18,000 tok", "55,000 tok", "$0.165 / run", "$0.042 / run"],
+            ["8 turns", "28,500 tok", "130,000 tok", "$0.390 / run", "$0.079 / run"],
+            ["15 turns (runaway)", "53,000 tok", "427,500 tok", "$1.283 / run", "$0.225 / run"],
+          ],
+        },
+      },
+      {
+        id: "cheap-model-retry-paradox",
+        heading: "2. The Cheap-Model Retry Paradox (Cost Per Completed Task)",
+        paragraphs: [
+          "Teams routinely swap a `$3/1M` frontier model for a `$0.30/1M` budget model expecting a 10× cost drop—only to watch their completion rate collapse. When a weaker model misformats JSON arguments, picks the wrong tool, or loops 12 times instead of solving the task in 3 steps, **quadratic context growth wipes out the per-token discount**.",
+          "Always benchmark agents by **Cost per Successfully Completed Task**, not $/1M tokens. A hybrid router—using a frontier model for planning/tool selection and a fast low-cost model for summarizing raw tool outputs before appending them to context—delivers the lowest unit cost in production.",
+        ],
+        callout: {
+          title: "Truncate Tool Outputs Before Appending",
+          body: "One unclipped 20,000-token API response appended on Turn 2 gets re-billed on Turns 3, 4, 5, 6, 7, and 8—costing 120,000 extra input tokens! Cap every tool return value at 1,500–2,500 tokens or summarize large payloads with a cheap model first.",
+        },
+      },
+      {
+        id: "agent-cost-circuit-breaker",
+        heading: "3. Hard Cost & Step Guardrails in Production",
+        paragraphs: [
+          "Never deploy an autonomous tool loop without both a hard `maxSteps` ceiling and a cumulative token/dollar circuit breaker that aborts cleanly before a stuck loop burns through your API quota:",
+        ],
+        code: {
+          label: "agent-guardrail.ts — Hard step, payload, and dollar circuit breaker",
+          language: "typescript",
+          snippet: `const MAX_STEPS = 8;
+const MAX_TOOL_OUTPUT_CHARS = 6_000; // ~1,500 tokens max per tool result
+const MAX_RUN_COST_USD = 0.25;
+
+let cumulativeCostUsd = 0;
+
+for (let step = 1; step <= MAX_STEPS; step++) {
+  const res = await callLlmWithPromptCaching(messages, staticToolSchemas);
+  cumulativeCostUsd += estimateCallCostUsd(res.usage);
+
+  if (cumulativeCostUsd > MAX_RUN_COST_USD) {
+    throw new Error(\`Agent budget exceeded ($\${cumulativeCostUsd.toFixed(3)}) at step \${step}\`);
+  }
+  if (!res.toolCalls?.length) return res.finalAnswer;
+
+  for (const call of res.toolCalls) {
+    const raw = await executeTool(call);
+    const trimmed = raw.slice(0, MAX_TOOL_OUTPUT_CHARS);
+    messages.push({ role: "tool", toolCallId: call.id, content: trimmed });
+  }
+}`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        question: "Does Prompt Caching work inside multi-turn AI agent loops?",
+        answer:
+          "Yes—it is the single highest-ROI optimization for agents. Because each turn appends new messages to the end of the exact same prefix (system prompt + static tool schemas + prior turns), turns 2 through N hit the warm cache for 75–90% off input token costs, as long as you never mutate earlier messages or inject live timestamps into the system prompt.",
+      },
+      {
+        question: "What is a safe maxSteps limit for production AI agents?",
+        answer:
+          "For most customer-facing SaaS and coding workflows, 6–10 steps covers >95% of valid tasks while capping worst-case quadratic token burn. If an agent hasn't converged by step 8–10, it is almost always stuck in a retry loop and should escalate or return a partial answer.",
       },
     ],
   },
